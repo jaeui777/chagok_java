@@ -1,29 +1,22 @@
 package com.example.chagok.register.entity;
+
+import com.example.chagok.member.entity.MemberEntity;
 import com.example.chagok.vehicle.entity.VehicleEntity;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
-import jakarta.persistence.UniqueConstraint;
+import jakarta.persistence.*;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
-import org.hibernate.annotations.CreationTimestamp;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "register", uniqueConstraints = {
-        @UniqueConstraint(name = "uk_register_member_vehicle", columnNames = {"member_id", "vehicle_id"})
-})
+@EntityListeners(AuditingEntityListener.class)
 @Getter
-@Setter
-@NoArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Table(name = "register", uniqueConstraints = @UniqueConstraint(name = "uk_register_member_vehicle", columnNames = {
+        "member_id", "vehicle_id" }))
 public class RegisterEntity {
 
     @Id
@@ -35,11 +28,11 @@ public class RegisterEntity {
     @JoinColumn(name = "vehicle_id", nullable = false)
     private VehicleEntity vehicle;
 
-    // MemberEntity 매핑이 완성되면 연관관계로 전환합니다.
-    @Column(name = "member_id", nullable = false)
-    private Long memberId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "member_id", nullable = false)
+    private MemberEntity member;
 
-    @CreationTimestamp
+    @CreatedDate
     @Column(name = "registered_at", nullable = false, updatable = false)
     private LocalDateTime registeredAt;
 }

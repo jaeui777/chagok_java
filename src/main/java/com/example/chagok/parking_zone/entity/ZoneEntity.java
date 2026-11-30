@@ -1,47 +1,34 @@
 package com.example.chagok.parking_zone.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
-import jakarta.persistence.UniqueConstraint;
+import com.example.chagok.BaseTime;
+import com.example.chagok.parking_floor.entity.FloorEntity;
+import jakarta.persistence.*;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
-import org.hibernate.annotations.UpdateTimestamp;
-
-import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "parking_zone", uniqueConstraints = {
-        @UniqueConstraint(name = "uk_parking_zone_floor_name", columnNames = {"floor_id", "zone_name"})
-})
 @Getter
-@Setter
-@NoArgsConstructor
-public class ZoneEntity {
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Table(name = "parking_zone", uniqueConstraints = @UniqueConstraint(name = "uk_parking_zone_floor_name", columnNames = {
+        "floor_id", "zone_name" }))
+public class ZoneEntity extends BaseTime {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "zone_id")
     private Long zoneId;
 
-    // FloorEntity 매핑이 완성되면 연관관계로 전환합니다.
-    @Column(name = "floor_id", nullable = false)
-    private Long floorId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "floor_id", nullable = false)
+    private FloorEntity floor;
 
     @Column(name = "zone_name", nullable = false, length = 10)
     private String zoneName;
 
     @Column(name = "is_active", nullable = false)
-    private Boolean isActive = true;
+    private boolean active = true;
 
     @Column(name = "description", length = 100)
     private String description;
-
-    @UpdateTimestamp
-    @Column(name = "updated_at", nullable = false)
-    private LocalDateTime updatedAt;
 }
