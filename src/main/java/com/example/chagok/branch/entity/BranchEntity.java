@@ -1,11 +1,8 @@
 package com.example.chagok.branch.entity;
 
 import lombok.*;
-
 import java.time.LocalTime;
-
 import com.example.chagok.BaseTime;
-
 import jakarta.persistence.*;
 
 @Entity
