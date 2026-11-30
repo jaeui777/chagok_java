@@ -1,5 +1,4 @@
-package com.example.chagok.Register.entity;
-
+package com.example.chagok.register.entity;
 import com.example.chagok.vehicle.entity.VehicleEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
