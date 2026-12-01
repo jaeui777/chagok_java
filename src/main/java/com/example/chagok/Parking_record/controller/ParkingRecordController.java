@@ -1,0 +1,41 @@
+package com.example.chagok.Parking_record.controller;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.example.chagok.Parking_record.model.dto.ParkingRecordDto;
+import com.example.chagok.Parking_record.service.ParkingRecordService;
+
+import lombok.RequiredArgsConstructor;
+
+// 주차기록 관련 HTTP 요청을 받아 서비스에 전달
+@RestController
+@RequiredArgsConstructor
+public class ParkingRecordController {
+
+    private final ParkingRecordService parkingRecordService;
+
+    // 30. 주차기록 추가 (입차)
+    @PostMapping("/post_record")
+    public ResponseEntity<ParkingRecordDto> postRecord(@RequestBody ParkingRecordDto dto) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(parkingRecordService.createRecord(dto));
+    }
+
+    // 31. 주차기록 조회
+    @GetMapping("/get_record")
+    public ParkingRecordDto getRecord(@RequestParam("recordId") Long recordId) {
+        return parkingRecordService.getRecord(recordId);
+    }
+
+    // 32. 주차기록의 주차 상태 업데이트
+    @PatchMapping("/patch_record")
+    public ParkingRecordDto patchRecord(@RequestParam("recordId") Long recordId, @RequestBody ParkingRecordDto dto) {
+        return parkingRecordService.updateStatus(recordId, dto);
+    }
+}

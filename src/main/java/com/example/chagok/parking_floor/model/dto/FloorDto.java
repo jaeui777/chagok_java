@@ -30,7 +30,7 @@ public class FloorDto {
     private Integer floorOrder;
     private FloorType floorType;
 
-    private boolean active;
+    private Boolean active; // 요청 JSON에 active가 없어도 400이 나지 않도록 Boolean 사용
     private String description;
 
     private LocalDateTime updatedAt;

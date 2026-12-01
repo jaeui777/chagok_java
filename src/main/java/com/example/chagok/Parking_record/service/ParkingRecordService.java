@@ -1,0 +1,103 @@
+package com.example.chagok.Parking_record.service;
+
+import java.time.LocalDateTime;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+import com.example.chagok.Parking_record.model.dto.ParkingRecordDto;
+import com.example.chagok.Parking_record.model.entity.ParkingRecordEntity;
+import com.example.chagok.Parking_record.model.entity.RecordStatus;
+import com.example.chagok.Parking_record.repository.ParkingRecordRepository;
+import com.example.chagok.branch.model.entity.BranchEntity;
+import com.example.chagok.branch.repository.BranchRepository;
+import com.example.chagok.parking_seat.entity.SeatEntity;
+import com.example.chagok.parking_seat.repository.SeatRepository;
+import com.example.chagok.vehicle.entity.VehicleEntity;
+import com.example.chagok.vehicle.repository.VehicleRepository;
+
+import lombok.RequiredArgsConstructor;
+
+// 주차기록 추가·조회·상태 업데이트 로직
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class ParkingRecordService {
+
+    private final ParkingRecordRepository parkingRecordRepository;
+    private final BranchRepository branchRepository;
+    private final SeatRepository seatRepository;
+    private final VehicleRepository vehicleRepository;
+
+    // 30. 주차기록 추가 (입차)
+    @Transactional
+    public ParkingRecordDto createRecord(ParkingRecordDto dto) {
+        BranchEntity branch = findBranch(dto.getBranchId());
+        VehicleEntity vehicle = findVehicle(dto.getVehicleId());
+        SeatEntity seat = dto.getSeatId() == null ? null : findSeat(dto.getSeatId()); // 입차 직후엔 주차면 없음
+
+        dto.setRecordId(null); // 새로 만드는 것이므로 id는 DB가 정함
+        dto.setExitTime(null); // 입차 시점엔 출차 시간 없음
+        if (dto.getEntryTime() == null) dto.setEntryTime(LocalDateTime.now()); // 기본값: 지금
+        if (dto.getStatus() == null) {
+            // 기본값: 주차면을 알면 PARKED, 모르면 ENTERED(자리 찾는 중)
+            dto.setStatus(seat == null ? RecordStatus.ENTERED : RecordStatus.PARKED);
+        }
+        return ParkingRecordDto.entityToDto(parkingRecordRepository.save(dto.dtoToEntity(branch, seat, vehicle)));
+    }
+
+    // 31. 주차기록 조회
+    public ParkingRecordDto getRecord(Long recordId) {
+        return ParkingRecordDto.entityToDto(findRecord(recordId));
+    }
+
+    // 32. 주차기록의 주차 상태 업데이트 (status 필수, seatId·exitTime은 보낸 경우만 반영)
+    @Transactional
+    public ParkingRecordDto updateStatus(Long recordId, ParkingRecordDto dto) {
+        if (dto.getStatus() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "status가 필요합니다.");
+        }
+        ParkingRecordEntity record = findRecord(recordId);
+
+        record.setStatus(dto.getStatus());
+        if (dto.getSeatId() != null) record.setSeat(findSeat(dto.getSeatId())); // 주차면 확인된 경우
+        if (dto.getStatus() == RecordStatus.EXITED) {
+            // 출차: 출차 시간을 안 보내면 지금 시간으로
+            record.setExitTime(dto.getExitTime() == null ? LocalDateTime.now() : dto.getExitTime());
+        }
+
+        return ParkingRecordDto.entityToDto(parkingRecordRepository.saveAndFlush(record));
+    }
+
+    // 주차기록을 찾고, 없으면 404
+    private ParkingRecordEntity findRecord(Long recordId) {
+        if (recordId == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "recordId가 필요합니다.");
+        }
+        return parkingRecordRepository.findById(recordId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "주차기록을 찾을 수 없습니다."));
+    }
+
+    private BranchEntity findBranch(Long branchId) {
+        if (branchId == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "branchId가 필요합니다.");
+        }
+        return branchRepository.findById(branchId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "지점을 찾을 수 없습니다."));
+    }
+
+    private VehicleEntity findVehicle(Long vehicleId) {
+        if (vehicleId == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "vehicleId가 필요합니다.");
+        }
+        return vehicleRepository.findById(vehicleId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "차량을 찾을 수 없습니다."));
+    }
+
+    private SeatEntity findSeat(Long seatId) {
+        return seatRepository.findById(seatId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "주차면을 찾을 수 없습니다."));
+    }
+}
