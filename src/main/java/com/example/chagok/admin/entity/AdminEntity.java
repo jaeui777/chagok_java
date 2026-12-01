@@ -1,7 +1,8 @@
 package com.example.chagok.admin.entity;
 
 import com.example.chagok.BaseTime;
-import com.example.chagok.branch.entity.BranchEntity;
+import com.example.chagok.branch.model.entity.BranchEntity;
+
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;

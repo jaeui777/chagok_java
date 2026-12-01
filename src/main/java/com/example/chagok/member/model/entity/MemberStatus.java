@@ -1,4 +1,4 @@
-package com.example.chagok.member.entity;
+package com.example.chagok.member.model.entity;
 
 public enum MemberStatus {
     ACTIVE, // 활성
