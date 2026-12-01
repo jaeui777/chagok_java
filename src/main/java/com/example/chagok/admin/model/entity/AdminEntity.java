@@ -1,19 +1,27 @@
-package com.example.chagok.admin.entity;
+package com.example.chagok.admin.model.entity;
 
 import com.example.chagok.BaseTime;
-import com.example.chagok.branch.entity.BranchEntity;
+import com.example.chagok.branch.model.entity.BranchEntity;
+
 import jakarta.persistence.*;
 import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
 @Getter
-@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Setter
+@NoArgsConstructor(access = AccessLevel.PROTECTED) // 외부에서 빈 객체를 만들지 못하도록 방지
+@AllArgsConstructor(access = AccessLevel.PRIVATE) // 외부에서 이 클래스의 전체 필드 생성자를 직접 만드는 것만 방지(빌더 엔티티를 만드는 건 가능)
 @Table(name = "admin")
+@Builder
 public class AdminEntity extends BaseTime {
 
     @Id
+    @Setter(AccessLevel.NONE) // setter로 PK 바뀌는거 방지
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "admin_id")
     private Long adminId;

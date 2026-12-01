@@ -1,4 +1,4 @@
-package com.example.chagok.Parking_record.entity;
+package com.example.chagok.Parking_record.model.entity;
 
 public enum RecordStatus {
     ENTERED, // 입차 (자리 찾는 중)

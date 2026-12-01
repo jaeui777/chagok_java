@@ -1,4 +1,4 @@
-package com.example.chagok.branch.entity;
+package com.example.chagok.branch.model.entity;
 
 // 지점(branch)의 운영 상태를 담은 구조체
 public enum BranchStatus {
