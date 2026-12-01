@@ -1,5 +1,55 @@
 package com.example.chagok.parking_zone.controller;
 
+import com.example.chagok.parking_zone.dto.ZoneDto;
+import com.example.chagok.parking_zone.service.ZoneService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+// 구역 관련 HTTP 요청을 받아 서비스에 전달합니다.
+@RestController
+@RequiredArgsConstructor
 public class ZoneController {
 
+    private final ZoneService zoneService;
+
+    // 층에 새 주차 구역을 등록합니다.
+    @PostMapping("/post_zone")
+    public ResponseEntity<ZoneDto> postZone(@RequestBody CreateRequest request) {
+        ZoneDto zone = zoneService.createZone(request.floorId(), request.zoneName(), request.description());
+        return ResponseEntity.status(HttpStatus.CREATED).body(zone);
+    }
+
+    // 해당 층의 구역 목록을 조회합니다.
+    @GetMapping("/get_zone")
+    public List<ZoneDto> getZones(@RequestParam("floorId") Long floorId) {
+        return zoneService.getZones(floorId);
+    }
+
+    // 구역 이름을 수정합니다.
+    @PatchMapping("/patch_zone")
+    public ZoneDto patchZone(@RequestParam("zoneId") Long zoneId, @RequestBody UpdateRequest request) {
+        return zoneService.updateZone(zoneId, request.zoneName());
+    }
+
+    // 구역 사용을 중지하거나 재개합니다.
+    @PatchMapping("/active_zone")
+    public ZoneDto activeZone(@RequestParam("zoneId") Long zoneId, @RequestBody ActiveRequest request) {
+        return zoneService.changeActive(zoneId, request.active());
+    }
+
+    // 구역 등록 요청 데이터입니다.
+    public record CreateRequest(Long floorId, String zoneName, String description) {
+    }
+
+    // 수정할 구역 이름을 전달합니다.
+    public record UpdateRequest(String zoneName) {
+    }
+
+    // 사용 여부를 true 또는 false로 전달합니다.
+    public record ActiveRequest(Boolean active) {
+    }
 }

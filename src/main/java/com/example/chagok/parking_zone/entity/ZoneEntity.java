@@ -31,4 +31,18 @@ public class ZoneEntity extends BaseTime {
 
     @Column(name = "description", length = 100)
     private String description;
+
+    public ZoneEntity(FloorEntity floor, String zoneName, String description) {
+        this.floor = floor;
+        this.zoneName = zoneName;
+        this.description = description;
+    }
+
+    public void changeName(String zoneName) {
+        this.zoneName = zoneName;
+    }
+
+    public void changeActive(boolean active) {
+        this.active = active;
+    }
 }

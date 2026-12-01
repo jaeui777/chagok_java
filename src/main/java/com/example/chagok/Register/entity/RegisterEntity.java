@@ -35,4 +35,9 @@ public class RegisterEntity {
     @CreatedDate
     @Column(name = "registered_at", nullable = false, updatable = false)
     private LocalDateTime registeredAt;
+
+    public RegisterEntity(MemberEntity member, VehicleEntity vehicle) {
+        this.member = member;
+        this.vehicle = vehicle;
+    }
 }

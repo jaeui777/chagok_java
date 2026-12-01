@@ -31,4 +31,16 @@ public class VehicleEntity extends BaseTime {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "seat_id")
     private SeatEntity seat; // 입차 전 또는 주차면 확인 전에는 NULL
+
+    public VehicleEntity(String plateNumber, String vehicleSize, VehicleType vehicleType) {
+        this.plateNumber = plateNumber;
+        this.vehicleSize = vehicleSize;
+        this.vehicleType = vehicleType;
+    }
+
+    public void changeDetails(String plateNumber, String vehicleSize, VehicleType vehicleType) {
+        this.plateNumber = plateNumber;
+        this.vehicleSize = vehicleSize;
+        this.vehicleType = vehicleType;
+    }
 }

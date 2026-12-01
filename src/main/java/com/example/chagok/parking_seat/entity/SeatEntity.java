@@ -12,8 +12,8 @@ import java.time.LocalDateTime;
 @Entity
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-@Table(name = "parking_seat", uniqueConstraints = @UniqueConstraint(name = "uk_parking_seat_zone_no", columnNames = {
-        "zone_id", "seat_no" }))
+@Table(name = "parking_seat", uniqueConstraints = @UniqueConstraint(
+       name = "uk_parking_seat_zone_no", columnNames = {"zone_id", "seat_no" }))
 public class SeatEntity extends BaseTime {
 
     @Id
@@ -41,4 +41,19 @@ public class SeatEntity extends BaseTime {
 
     @Column(name = "last_detected_at")
     private LocalDateTime lastDetectedAt;
+
+    public SeatEntity(ZoneEntity zone, String seatNo, SeatType seatType) {
+        this.zone = zone;
+        this.seatNo = seatNo;
+        this.seatType = seatType;
+    }
+
+    public void changeDetails(String seatNo, SeatType seatType) {
+        this.seatNo = seatNo;
+        this.seatType = seatType;
+    }
+
+    public void changeActive(boolean active) {
+        this.active = active;
+    }
 }
