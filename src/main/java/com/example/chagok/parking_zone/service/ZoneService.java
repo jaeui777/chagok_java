@@ -1,6 +1,6 @@
 package com.example.chagok.parking_zone.service;
 
-import com.example.chagok.parking_floor.entity.FloorEntity;
+import com.example.chagok.parking_floor.model.entity.FloorEntity;
 import com.example.chagok.parking_zone.dto.ZoneDto;
 import com.example.chagok.parking_zone.entity.ZoneEntity;
 import com.example.chagok.parking_zone.repository.ZoneRepository;

@@ -1,6 +1,6 @@
 package com.example.chagok.register.entity;
 
-import com.example.chagok.member.entity.MemberEntity;
+import com.example.chagok.member.model.entity.MemberEntity;
 import com.example.chagok.vehicle.entity.VehicleEntity;
 import jakarta.persistence.*;
 import lombok.AccessLevel;

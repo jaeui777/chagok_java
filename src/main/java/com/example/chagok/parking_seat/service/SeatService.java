@@ -1,7 +1,7 @@
 package com.example.chagok.parking_seat.service;
 
-import com.example.chagok.branch.entity.BranchEntity;
-import com.example.chagok.branch.entity.BranchStatus;
+import com.example.chagok.branch.model.entity.BranchEntity;
+import com.example.chagok.branch.model.entity.BranchStatus;
 import com.example.chagok.parking_seat.dto.SeatDto;
 import com.example.chagok.parking_seat.entity.OccupancyStatus;
 import com.example.chagok.parking_seat.entity.SeatEntity;
