@@ -11,5 +11,4 @@ public class ChagokApplication {
 	public static void main(String[] args) {
 		SpringApplication.run(ChagokApplication.class, args);
 	}
-
 }
