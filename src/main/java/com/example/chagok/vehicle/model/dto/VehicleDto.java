@@ -1,13 +1,14 @@
-package com.example.chagok.vehicle.dto;
+package com.example.chagok.vehicle.model.dto;
 
-import com.example.chagok.vehicle.entity.VehicleEntity;
-import com.example.chagok.vehicle.entity.VehicleType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
+
+import com.example.chagok.vehicle.model.entity.VehicleEntity;
+import com.example.chagok.vehicle.model.entity.VehicleType;
 
 @Getter
 @Builder

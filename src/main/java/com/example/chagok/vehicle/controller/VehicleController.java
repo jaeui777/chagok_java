@@ -1,7 +1,7 @@
 package com.example.chagok.vehicle.controller;
 
-import com.example.chagok.vehicle.dto.VehicleDto;
-import com.example.chagok.vehicle.entity.VehicleType;
+import com.example.chagok.vehicle.model.dto.VehicleDto;
+import com.example.chagok.vehicle.model.entity.VehicleType;
 import com.example.chagok.vehicle.service.VehicleService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;

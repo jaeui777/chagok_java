@@ -2,8 +2,9 @@ package com.example.chagok.Parking_record.model.entity;
 
 import com.example.chagok.BaseTime;
 import com.example.chagok.branch.model.entity.BranchEntity;
-import com.example.chagok.parking_seat.entity.SeatEntity;
-import com.example.chagok.vehicle.entity.VehicleEntity;
+import com.example.chagok.parking_seat.model.entity.SeatEntity;
+import com.example.chagok.vehicle.model.entity.VehicleEntity;
+
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;

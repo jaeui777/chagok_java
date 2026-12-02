@@ -1,12 +1,13 @@
-package com.example.chagok.parking_zone.dto;
+package com.example.chagok.parking_zone.repository.dto;
 
-import com.example.chagok.parking_zone.entity.ZoneEntity;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
+
+import com.example.chagok.parking_zone.model.entity.ZoneEntity;
 
 @Getter
 @Builder

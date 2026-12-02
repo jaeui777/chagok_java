@@ -1,4 +1,4 @@
-package com.example.chagok.parking_seat.entity;
+package com.example.chagok.parking_seat.model.entity;
 
 public enum SeatType {
     NORMAL, // 일반 주차면

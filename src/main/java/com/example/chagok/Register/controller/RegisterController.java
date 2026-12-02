@@ -1,8 +1,9 @@
 package com.example.chagok.register.controller;
 
-import com.example.chagok.register.dto.RegisterDto;
+import com.example.chagok.register.model.dto.RegisterDto;
 import com.example.chagok.register.service.RegisterService;
-import com.example.chagok.vehicle.dto.VehicleDto;
+import com.example.chagok.vehicle.model.dto.VehicleDto;
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

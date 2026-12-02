@@ -1,4 +1,4 @@
-package com.example.chagok.vehicle.entity;
+package com.example.chagok.vehicle.model.entity;
 
 public enum VehicleType {
     NORMAL, // 일반 차량

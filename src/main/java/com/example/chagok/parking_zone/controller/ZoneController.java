@@ -1,6 +1,6 @@
 package com.example.chagok.parking_zone.controller;
 
-import com.example.chagok.parking_zone.dto.ZoneDto;
+import com.example.chagok.parking_zone.repository.dto.ZoneDto;
 import com.example.chagok.parking_zone.service.ZoneService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;

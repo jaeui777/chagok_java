@@ -1,4 +1,4 @@
-package com.example.chagok.parking_zone.entity;
+package com.example.chagok.parking_zone.model.entity;
 
 import com.example.chagok.BaseTime;
 import com.example.chagok.parking_floor.model.entity.FloorEntity;

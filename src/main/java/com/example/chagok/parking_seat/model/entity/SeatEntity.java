@@ -1,7 +1,8 @@
-package com.example.chagok.parking_seat.entity;
+package com.example.chagok.parking_seat.model.entity;
 
 import com.example.chagok.BaseTime;
-import com.example.chagok.parking_zone.entity.ZoneEntity;
+import com.example.chagok.parking_zone.model.entity.ZoneEntity;
+
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;

@@ -1,7 +1,8 @@
 package com.example.chagok.parking_seat.repository;
 
-import com.example.chagok.parking_seat.entity.SeatEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.example.chagok.parking_seat.model.entity.SeatEntity;
 
 import java.util.List;
 

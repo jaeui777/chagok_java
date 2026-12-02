@@ -5,8 +5,8 @@ import java.time.LocalDateTime;
 import com.example.chagok.Parking_record.model.entity.ParkingRecordEntity;
 import com.example.chagok.Parking_record.model.entity.RecordStatus;
 import com.example.chagok.branch.model.entity.BranchEntity;
-import com.example.chagok.parking_seat.entity.SeatEntity;
-import com.example.chagok.vehicle.entity.VehicleEntity;
+import com.example.chagok.parking_seat.model.entity.SeatEntity;
+import com.example.chagok.vehicle.model.entity.VehicleEntity;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

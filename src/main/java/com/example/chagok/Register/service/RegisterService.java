@@ -1,11 +1,11 @@
 package com.example.chagok.register.service;
 
 import com.example.chagok.member.model.entity.MemberEntity;
-import com.example.chagok.register.dto.RegisterDto;
-import com.example.chagok.register.entity.RegisterEntity;
+import com.example.chagok.register.model.dto.RegisterDto;
+import com.example.chagok.register.model.entity.RegisterEntity;
 import com.example.chagok.register.repository.RegisterRepository;
-import com.example.chagok.vehicle.dto.VehicleDto;
-import com.example.chagok.vehicle.entity.VehicleEntity;
+import com.example.chagok.vehicle.model.dto.VehicleDto;
+import com.example.chagok.vehicle.model.entity.VehicleEntity;
 import com.example.chagok.vehicle.repository.VehicleRepository;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;

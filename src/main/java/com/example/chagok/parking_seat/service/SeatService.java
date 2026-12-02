@@ -2,12 +2,12 @@ package com.example.chagok.parking_seat.service;
 
 import com.example.chagok.branch.model.entity.BranchEntity;
 import com.example.chagok.branch.model.entity.BranchStatus;
-import com.example.chagok.parking_seat.dto.SeatDto;
-import com.example.chagok.parking_seat.entity.OccupancyStatus;
-import com.example.chagok.parking_seat.entity.SeatEntity;
-import com.example.chagok.parking_seat.entity.SeatType;
+import com.example.chagok.parking_seat.model.dto.SeatDto;
+import com.example.chagok.parking_seat.model.entity.OccupancyStatus;
+import com.example.chagok.parking_seat.model.entity.SeatEntity;
+import com.example.chagok.parking_seat.model.entity.SeatType;
 import com.example.chagok.parking_seat.repository.SeatRepository;
-import com.example.chagok.parking_zone.entity.ZoneEntity;
+import com.example.chagok.parking_zone.model.entity.ZoneEntity;
 import com.example.chagok.parking_zone.repository.ZoneRepository;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;

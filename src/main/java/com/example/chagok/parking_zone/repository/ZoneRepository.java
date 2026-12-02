@@ -1,7 +1,8 @@
 package com.example.chagok.parking_zone.repository;
 
-import com.example.chagok.parking_zone.entity.ZoneEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.example.chagok.parking_zone.model.entity.ZoneEntity;
 
 import java.util.List;
 

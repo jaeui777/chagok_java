@@ -1,14 +1,15 @@
-package com.example.chagok.parking_seat.dto;
+package com.example.chagok.parking_seat.model.dto;
 
-import com.example.chagok.parking_seat.entity.OccupancyStatus;
-import com.example.chagok.parking_seat.entity.SeatEntity;
-import com.example.chagok.parking_seat.entity.SeatType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
+
+import com.example.chagok.parking_seat.model.entity.OccupancyStatus;
+import com.example.chagok.parking_seat.model.entity.SeatEntity;
+import com.example.chagok.parking_seat.model.entity.SeatType;
 
 @Getter
 @Builder

@@ -1,7 +1,8 @@
 package com.example.chagok.vehicle.repository;
 
-import com.example.chagok.vehicle.entity.VehicleEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.example.chagok.vehicle.model.entity.VehicleEntity;
 
 import java.util.Optional;
 

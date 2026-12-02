@@ -1,7 +1,8 @@
-package com.example.chagok.vehicle.entity;
+package com.example.chagok.vehicle.model.entity;
 
 import com.example.chagok.BaseTime;
-import com.example.chagok.parking_seat.entity.SeatEntity;
+import com.example.chagok.parking_seat.model.entity.SeatEntity;
+
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;

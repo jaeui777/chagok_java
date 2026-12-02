@@ -1,4 +1,4 @@
-package com.example.chagok.parking_seat.entity;
+package com.example.chagok.parking_seat.model.entity;
 
 public enum OccupancyStatus {
     EMPTY, // 빈자리

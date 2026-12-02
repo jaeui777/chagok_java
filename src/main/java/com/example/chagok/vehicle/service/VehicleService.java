@@ -1,8 +1,8 @@
 package com.example.chagok.vehicle.service;
 
-import com.example.chagok.vehicle.dto.VehicleDto;
-import com.example.chagok.vehicle.entity.VehicleEntity;
-import com.example.chagok.vehicle.entity.VehicleType;
+import com.example.chagok.vehicle.model.dto.VehicleDto;
+import com.example.chagok.vehicle.model.entity.VehicleEntity;
+import com.example.chagok.vehicle.model.entity.VehicleType;
 import com.example.chagok.vehicle.repository.VehicleRepository;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;

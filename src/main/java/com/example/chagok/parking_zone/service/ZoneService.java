@@ -1,9 +1,10 @@
 package com.example.chagok.parking_zone.service;
 
 import com.example.chagok.parking_floor.model.entity.FloorEntity;
-import com.example.chagok.parking_zone.dto.ZoneDto;
-import com.example.chagok.parking_zone.entity.ZoneEntity;
+import com.example.chagok.parking_zone.model.entity.ZoneEntity;
 import com.example.chagok.parking_zone.repository.ZoneRepository;
+import com.example.chagok.parking_zone.repository.dto.ZoneDto;
+
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
