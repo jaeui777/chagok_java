@@ -15,7 +15,7 @@ import com.example.chagok.member.service.MemberService;
 
 import lombok.RequiredArgsConstructor;
 
-// 회원 관련 HTTP 요청을 받아 서비스에 전달 (29. 로그인은 추후 작성)
+// 회원 관련 HTTP 요청을 받아 서비스에 전달 (로그인은 auth/controller/AuthController)
 @RestController
 @RequiredArgsConstructor
 public class MemberController {

@@ -14,7 +14,7 @@ import com.example.chagok.member.repository.MemberRepository;
 
 import lombok.RequiredArgsConstructor;
 
-// 회원가입·조회·수정·탈퇴 로직 (로그인은 추후 작성)
+// 회원가입·조회·수정·탈퇴 로직 (로그인은 auth/service/AuthService)
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
