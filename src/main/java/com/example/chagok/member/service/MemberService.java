@@ -49,6 +49,11 @@ public class MemberService {
     public MemberDto updateMember(Long memberId, MemberDto dto) {
         MemberEntity member = findMember(memberId);
 
+        // 탈퇴 회원은 수정 불가 (updated_at이 바뀌면 30일 뒤 자동 삭제 기준이 다시 시작되므로)
+        if (member.getStatus() == MemberStatus.WITHDRAWN) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "탈퇴한 회원은 수정할 수 없습니다.");
+        }
+
         if (dto.getLoginId() != null && !dto.getLoginId().equals(member.getLoginId())) {
             if (memberRepository.existsByLoginId(dto.getLoginId())) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "이미 사용 중인 아이디입니다.");
