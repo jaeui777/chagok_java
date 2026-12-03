@@ -14,7 +14,7 @@ import com.example.chagok.member.repository.MemberRepository;
 
 import lombok.RequiredArgsConstructor;
 
-// 회원가입·조회·수정·탈퇴 로직 (로그인은 추후 작성)
+// 회원가입·조회·수정·탈퇴 로직 (로그인은 auth/service/AuthService)
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -48,6 +48,11 @@ public class MemberService {
     @Transactional
     public MemberDto updateMember(Long memberId, MemberDto dto) {
         MemberEntity member = findMember(memberId);
+
+        // 탈퇴 회원은 수정 불가 (updated_at이 바뀌면 30일 뒤 자동 삭제 기준이 다시 시작되므로)
+        if (member.getStatus() == MemberStatus.WITHDRAWN) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "탈퇴한 회원은 수정할 수 없습니다.");
+        }
 
         if (dto.getLoginId() != null && !dto.getLoginId().equals(member.getLoginId())) {
             if (memberRepository.existsByLoginId(dto.getLoginId())) {
