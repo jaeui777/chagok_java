@@ -1,6 +1,5 @@
 package com.example.chagok.member.service;
 
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -66,15 +65,12 @@ public class MemberService {
     }
 
     // 28. 회원 삭제(회원탈퇴)
+    // 실제로 행을 지우지 않고 status를 WITHDRAWN으로 바꿈 (탈퇴 회원 기록·차량 등록 기록 보존)
+    // 로그인은 ACTIVE 회원만 허용하므로 탈퇴 후에는 로그인할 수 없음
     @Transactional
     public void deleteMember(Long memberId) {
         MemberEntity member = findMember(memberId);
-        try {
-            memberRepository.delete(member);
-            memberRepository.flush();
-        } catch (DataIntegrityViolationException e) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "연결된 데이터가 있어 회원을 삭제할 수 없습니다.", e);
-        }
+        member.setStatus(MemberStatus.WITHDRAWN); // 이미 탈퇴 상태여도 그대로 WITHDRAWN 유지
     }
 
     // 회원을 찾고, 없으면 404

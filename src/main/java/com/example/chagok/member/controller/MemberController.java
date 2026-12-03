@@ -40,7 +40,7 @@ public class MemberController {
         return memberService.updateMember(memberId, dto);
     }
 
-    // 28. 회원 삭제(회원탈퇴) (성공 시 204)
+    // 28. 회원 삭제(회원탈퇴): status를 WITHDRAWN으로 변경 (성공 시 204)
     @DeleteMapping("/delete_member")
     public ResponseEntity<Void> deleteMember(@RequestParam("memberId") Long memberId) {
         memberService.deleteMember(memberId);
