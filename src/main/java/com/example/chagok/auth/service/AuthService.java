@@ -11,9 +11,11 @@ import com.example.chagok.admin.repository.AdminRepository;
 import com.example.chagok.auth.dto.LoginRequest;
 import com.example.chagok.auth.dto.LoginResponse;
 import com.example.chagok.config.jwt.LoginUser;
+import com.example.chagok.config.jwt.JwtProvider;
 import com.example.chagok.member.model.entity.MemberEntity;
 import com.example.chagok.member.model.entity.MemberStatus;
 import com.example.chagok.member.repository.MemberRepository;
+
 
 import lombok.RequiredArgsConstructor;
 
@@ -27,7 +29,7 @@ public class AuthService {
     private final MemberRepository memberRepository;
     private final AdminRepository adminRepository;
     private final PasswordEncoder passwordEncoder;
-    // private final JwtProvider jwtProvider; // TODO: A의 JwtProvider 들어오면 주석 해제
+    private final JwtProvider jwtProvider;
 
     // 회원 로그인
     public LoginResponse loginMember(LoginRequest request){
@@ -67,11 +69,9 @@ public class AuthService {
         return new LoginResponse(createToken(admin.getAdminId(), role), role, admin.getAdminId());
     }
 
-    // 토큰 발급 (A의 JwtProvider가 들어오기 전까지는 null 반환)
+    // 토큰 발급
     private String createToken(Long id, String role) {
-        // return jwtProvider.createToken(id, role); // TODO: A의 JwtProvider 들어오면 이 줄로
-        // 교체
-        return null;
+        return jwtProvider.createToken(id, role);
     }
 
     // loginId, password가 비어 있으면 400
@@ -84,4 +84,5 @@ public class AuthService {
     private boolean isBlank(String value) {
         return value == null || value.isBlank();
     }
+    
 }

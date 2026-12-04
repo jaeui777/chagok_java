@@ -1,28 +1,204 @@
 package com.example.chagok.config;
 
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.AccessDeniedHandler;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-// 비밀번호 암호화 빈과 보안 필터 설정
+import com.example.chagok.config.error.ApiErrorResponse;
+import com.example.chagok.config.jwt.JwtFilter;
+import com.example.chagok.config.jwt.JwtProvider;
+
+import tools.jackson.databind.json.JsonMapper;
+
 @Configuration
 public class SecurityConfig {
 
-    // 회원·관리자 비밀번호를 BCrypt로 암호화할 때 사용
+    // 회원가입·관리자 생성·로그인에서 사용하는 비밀번호 처리 빈.
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
-    // 로그인 기능 전까지는 모든 API 요청을 허용 (로그인 구현 시 권한 설정 필요)
+    // 인증 실패 시 공통 401 응답을 반환
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public AuthenticationEntryPoint authenticationEntryPoint(
+            JsonMapper jsonMapper) {
+
+        return (request, response, exception) -> {
+
+            response.setStatus(HttpStatus.UNAUTHORIZED.value());
+            response.setContentType("application/json;charset=UTF-8");
+            response.setHeader(
+                    HttpHeaders.WWW_AUTHENTICATE,
+                    "Bearer");
+
+            ApiErrorResponse body = new ApiErrorResponse(
+                    401,
+                    "UNAUTHORIZED",
+                    "로그인 필요",
+                    request.getRequestURI());
+
+            jsonMapper.writeValue(response.getWriter(), body);
+        };
+    }
+
+    // 권한 부족 시 공통 403 응답을 반환
+    @Bean
+    public AccessDeniedHandler accessDeniedHandler(
+            JsonMapper jsonMapper) {
+
+        return (request, response, exception) -> {
+
+            response.setStatus(HttpStatus.FORBIDDEN.value());
+            response.setContentType("application/json;charset=UTF-8");
+
+            ApiErrorResponse body = new ApiErrorResponse(
+                    403,
+                    "FORBIDDEN",
+                    "권한이 없습니다.",
+                    request.getRequestURI());
+
+            jsonMapper.writeValue(response.getWriter(), body);
+        };
+    }
+
+    @Bean
+    public SecurityFilterChain securityFilterChain(
+            HttpSecurity http,
+            JwtProvider jwtProvider,
+            AuthenticationEntryPoint authenticationEntryPoint,
+            AccessDeniedHandler accessDeniedHandler)
+            throws Exception {
+
+        JwtFilter jwtFilter = new JwtFilter(
+                jwtProvider,
+                authenticationEntryPoint);
+
         http
-            .csrf(csrf -> csrf.disable())
-            .authorizeHttpRequests(auth -> auth.anyRequest().permitAll());
+                // CORS 설정 적용
+                .cors(Customizer.withDefaults())
+
+                // Authorization 헤더 기반 Access Token 구성을 적용
+                .csrf(AbstractHttpConfigurer::disable)
+
+                .formLogin(AbstractHttpConfigurer::disable)
+                .httpBasic(AbstractHttpConfigurer::disable)
+                .logout(AbstractHttpConfigurer::disable)
+                .requestCache(AbstractHttpConfigurer::disable)
+
+                // 요청마다 JWT로 인증. Stateless
+                .sessionManagement(session -> session
+                        .sessionCreationPolicy(
+                                SessionCreationPolicy.STATELESS))
+
+                // 모든 주소경로별 접근 권한을 설정
+                .authorizeHttpRequests(auth -> auth
+
+                        .requestMatchers(HttpMethod.OPTIONS, "/**")
+                        .permitAll()
+
+                        .requestMatchers("/error")
+                        .permitAll()
+
+                        .requestMatchers(HttpMethod.POST, // 로그인,회원가입만 토큰없이 가능
+                            "/login_member",
+                                        "/login_admin",
+                                        "/post_member")
+                        .permitAll()
+
+                        .requestMatchers(
+                                "/post_branch",
+                                "/patch_branch",
+                                "/delete_branch",
+
+                                "/post_admin",
+                                "/get_admin",
+                                "/patch_admin",
+                                "/delete_admin",
+
+                                "/post_floor",
+                                "/patch_floor",
+                                "/active_floor",
+
+                                "/post_zone",
+                                "/patch_zone",
+                                "/active_zone",
+
+                                "/post_seats",
+                                "/patch_seats",
+                                "/active_seats",
+
+                                "/post_record",
+                                "/patch_record")
+                        .hasRole("ADMIN")   // 관리자 권한
+                        .anyRequest().authenticated()) // 그 외 API
+
+                // 인증 실패·권한 부족 응답을 연결합니다.
+                .exceptionHandling(exception -> exception
+                        .authenticationEntryPoint(
+                                authenticationEntryPoint)
+                        .accessDeniedHandler(
+                                accessDeniedHandler))
+
+                // 권한 검사 전에 JWT 인증을 수행하도록 등록합니다.
+                .addFilterBefore(
+                        jwtFilter,
+                        UsernamePasswordAuthenticationFilter.class);
+
         return http.build();
+    }
+
+    // React 개발 서버에서 보내는 요청을 허용합니다.
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource(
+            @Value(
+                "${app.cors.allowed-origin:http://localhost:5173}")
+            String allowedOrigin) {
+
+        CorsConfiguration configuration = new CorsConfiguration();
+
+        configuration.setAllowedOrigins(
+                List.of(allowedOrigin));
+
+        configuration.setAllowedMethods(
+                List.of(
+                        "GET",
+                        "POST",
+                        "PUT",
+                        "PATCH",
+                        "DELETE",
+                        "OPTIONS"));
+
+        configuration.setAllowedHeaders(
+                List.of(
+                        "Authorization",
+                        "Content-Type"));
+
+        UrlBasedCorsConfigurationSource source =
+                new UrlBasedCorsConfigurationSource();
+
+        source.registerCorsConfiguration(
+                "/**",
+                configuration);
+
+        return source;
     }
 }
