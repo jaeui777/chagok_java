@@ -124,10 +124,14 @@ public class SecurityConfig {
                                         "/post_member")
                         .permitAll()
 
+                        // 지점 생성·삭제는 샘플 SQL로 관리합니다.
+                        .requestMatchers("/post_branch", "/delete_branch")
+                        .denyAll()
+
                         .requestMatchers(
-                                "/post_branch",
                                 "/patch_branch",
-                                "/delete_branch",
+
+                                "/patch_memberStatus",
 
                                 "/post_admin",
                                 "/get_admin",

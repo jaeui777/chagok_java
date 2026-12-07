@@ -1,5 +1,7 @@
 package com.example.chagok.parking_seat.service;
 
+import com.example.chagok.auth.service.AccessChecker;
+import com.example.chagok.config.jwt.LoginUser;
 import com.example.chagok.branch.model.entity.BranchEntity;
 import com.example.chagok.branch.model.entity.BranchStatus;
 import com.example.chagok.parking_seat.model.dto.SeatDto;
@@ -28,11 +30,13 @@ public class SeatService {
     private final SeatRepository seatRepository;
     private final ZoneRepository zoneRepository;
     private final EntityManager entityManager;
+    private final AccessChecker accessChecker;
 
     // 구역과 번호 중복을 확인한 뒤 주차면을 저장합니다.
     @Transactional
-    public SeatDto createSeat(Long zoneId, String seatNo, SeatType seatType) {
+    public SeatDto createSeat(LoginUser loginUser, Long zoneId, String seatNo, SeatType seatType) {
         ZoneEntity zone = findZone(zoneId);
+        accessChecker.checkAdminBranch(loginUser, zone.getFloor().getBranch().getBranchId());
         String number = validateSeatNo(seatNo);
         if (seatRepository.existsByZone_ZoneIdAndSeatNo(zoneId, number)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "해당 구역에 같은 주차면 번호가 있습니다.");
@@ -51,11 +55,12 @@ public class SeatService {
 
     // 요청에 포함된 번호와 유형을 검증해 수정합니다.
     @Transactional
-    public SeatDto updateSeat(Long seatId, String seatNo, SeatType seatType) {
+    public SeatDto updateSeat(LoginUser loginUser, Long seatId, String seatNo, SeatType seatType) {
         if (seatNo == null && seatType == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "수정할 주차면 번호 또는 유형이 필요합니다.");
         }
         SeatEntity seat = findSeat(seatId);
+        accessChecker.checkAdminBranch(loginUser, seat.getZone().getFloor().getBranch().getBranchId());
         String number = seatNo == null ? seat.getSeatNo() : validateSeatNo(seatNo);
         if (!number.equals(seat.getSeatNo())
                 && seatRepository.existsByZone_ZoneIdAndSeatNo(seat.getZone().getZoneId(), number)) {
@@ -68,11 +73,12 @@ public class SeatService {
 
     // 전달받은 사용 여부를 주차면에 반영합니다.
     @Transactional
-    public SeatDto changeActive(Long seatId, Boolean active) {
+    public SeatDto changeActive(LoginUser loginUser, Long seatId, Boolean active) {
         if (active == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "active 값이 필요합니다.");
         }
         SeatEntity seat = findSeat(seatId);
+        accessChecker.checkAdminBranch(loginUser, seat.getZone().getFloor().getBranch().getBranchId());
         seat.changeActive(active);
         return saveSeat(seat);
     }

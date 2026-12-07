@@ -61,11 +61,18 @@ public class JwtProvider {
                 .compact();
     }
 
+    // 토큰을 한 번 검증하고 사용자 ID와 역할을 함께 반환합니다.
+    public LoginUser getLoginUser(String token) {
+        Claims claims = parseClaims(token);
+        return new LoginUser(
+                Long.valueOf(claims.getSubject()),
+                claims.get("role", String.class));
+    }
+
     // 검증된 토큰에서 사용자 ID 조회
     public Long getId(String token) {
         return Long.valueOf(parseClaims(token).getSubject());
     }
-
     // 검증된 토큰에서 권한 조회
     public String getRole(String token) {
         return parseClaims(token).get("role", String.class);

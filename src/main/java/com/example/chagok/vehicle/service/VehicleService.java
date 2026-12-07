@@ -1,5 +1,10 @@
 package com.example.chagok.vehicle.service;
 
+import com.example.chagok.auth.service.AccessChecker;
+import com.example.chagok.config.jwt.LoginUser;
+import com.example.chagok.member.model.entity.MemberEntity;
+import com.example.chagok.register.model.entity.RegisterEntity;
+import com.example.chagok.register.repository.RegisterRepository;
 import com.example.chagok.vehicle.model.dto.VehicleDto;
 import com.example.chagok.vehicle.model.entity.VehicleEntity;
 import com.example.chagok.vehicle.model.entity.VehicleType;
@@ -19,26 +24,52 @@ import org.springframework.web.server.ResponseStatusException;
 public class VehicleService {
 
     private final VehicleRepository vehicleRepository;
+    private final RegisterRepository registerRepository;
     private final EntityManager entityManager;
+    private final AccessChecker accessChecker;
 
-    // 차량 번호 중복과 입력값을 확인한 뒤 차량을 저장합니다.
+    // 차량을 생성하고 회원의 등록 관계를 같은 트랜잭션에서 저장합니다.
     @Transactional
-    public VehicleDto createVehicle(String plateNumber, String vehicleSize, VehicleType vehicleType) {
+    public VehicleDto createVehicle(LoginUser loginUser, String plateNumber, String vehicleSize, VehicleType vehicleType) {
+        accessChecker.requireLogin(loginUser);
+        MemberEntity member = null;
+        if (loginUser.isAdmin()) {
+            accessChecker.findAdmin(loginUser);
+        } else if (loginUser.isMember()) {
+            member = entityManager.find(MemberEntity.class, loginUser.id());
+            if (member == null) {
+                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "존재하지 않는 회원입니다.");
+            }
+        } else {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "차량을 등록할 권한이 없습니다.");
+        }
+
         String plate = validatePlateNumber(plateNumber);
         validateVehicleSize(vehicleSize);
         checkDuplicatePlate(plate, null);
         VehicleType type = vehicleType == null ? VehicleType.NORMAL : vehicleType;
-        return saveVehicle(new VehicleEntity(plate, vehicleSize, type));
+        VehicleEntity vehicle = new VehicleEntity(plate, vehicleSize, type);
+        VehicleDto result = saveVehicle(vehicle);
+        if (member != null) {
+            try {
+                registerRepository.saveAndFlush(new RegisterEntity(member, vehicle));
+            } catch (DataIntegrityViolationException exception) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "차량의 회원 등록 관계를 저장할 수 없습니다.", exception);
+            }
+        }
+        return result;
     }
 
     // 차량 정보와 현재 주차면 ID를 DTO로 반환합니다.
-    public VehicleDto getVehicle(Long vehicleId) {
+    public VehicleDto getVehicle(LoginUser loginUser, Long vehicleId) {
+        checkVehicleAccess(loginUser, vehicleId);
         return VehicleDto.from(findVehicle(vehicleId));
     }
 
     // 요청에 포함된 차량 정보를 검증해 수정합니다.
     @Transactional
-    public VehicleDto updateVehicle(Long vehicleId, String plateNumber, String vehicleSize, VehicleType vehicleType) {
+    public VehicleDto updateVehicle(LoginUser loginUser, Long vehicleId, String plateNumber, String vehicleSize, VehicleType vehicleType) {
+        checkVehicleAccess(loginUser, vehicleId);
         if (plateNumber == null && vehicleSize == null && vehicleType == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "수정할 차량 정보가 필요합니다.");
         }
@@ -57,7 +88,8 @@ public class VehicleService {
 
     // 주차 중인 차량과 참조 데이터가 연결된 차량의 삭제를 제한합니다.
     @Transactional
-    public void deleteVehicle(Long vehicleId) {
+    public void deleteVehicle(LoginUser loginUser, Long vehicleId) {
+        checkVehicleAccess(loginUser, vehicleId);
         VehicleEntity vehicle = findVehicle(vehicleId);
         if (vehicle.getSeat() != null) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "현재 주차 중인 차량은 삭제할 수 없습니다.");
@@ -67,6 +99,22 @@ public class VehicleService {
             vehicleRepository.flush();
         } catch (DataIntegrityViolationException exception) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "등록 관계 또는 주차 기록이 연결된 차량입니다.", exception);
+        }
+    }
+
+    // 회원은 등록된 차량만, 관리자는 현재 존재하는 계정으로 접근합니다.
+    private void checkVehicleAccess(LoginUser loginUser, Long vehicleId) {
+        accessChecker.requireLogin(loginUser);
+        if (vehicleId == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "vehicleId가 필요합니다.");
+        }
+        if (loginUser.isAdmin()) {
+            accessChecker.findAdmin(loginUser);
+            return;
+        }
+        if (!loginUser.isMember()
+                || !registerRepository.existsByMember_MemberIdAndVehicle_VehicleId(loginUser.id(), vehicleId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "본인에게 등록된 차량만 접근할 수 있습니다.");
         }
     }
 

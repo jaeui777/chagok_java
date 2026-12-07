@@ -2,6 +2,9 @@ package com.example.chagok.parking_zone.controller;
 
 import com.example.chagok.parking_zone.repository.dto.ZoneDto;
 import com.example.chagok.parking_zone.service.ZoneService;
+import com.example.chagok.config.jwt.LoginUser;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,8 +21,8 @@ public class ZoneController {
 
     // 층에 새 주차 구역을 등록합니다.
     @PostMapping("/post_zone")
-    public ResponseEntity<ZoneDto> postZone(@RequestBody CreateRequest request) {
-        ZoneDto zone = zoneService.createZone(request.floorId(), request.zoneName(), request.description());
+    public ResponseEntity<ZoneDto> postZone(@AuthenticationPrincipal LoginUser loginUser, @RequestBody CreateRequest request) {
+        ZoneDto zone = zoneService.createZone(loginUser, request.floorId(), request.zoneName(), request.description());
         return ResponseEntity.status(HttpStatus.CREATED).body(zone);
     }
 
@@ -31,14 +34,14 @@ public class ZoneController {
 
     // 구역 이름을 수정합니다.
     @PatchMapping("/patch_zone")
-    public ZoneDto patchZone(@RequestParam("zoneId") Long zoneId, @RequestBody UpdateRequest request) {
-        return zoneService.updateZone(zoneId, request.zoneName());
+    public ZoneDto patchZone(@AuthenticationPrincipal LoginUser loginUser, @RequestParam("zoneId") Long zoneId, @RequestBody UpdateRequest request) {
+        return zoneService.updateZone(loginUser, zoneId, request.zoneName());
     }
 
     // 구역 사용을 중지하거나 재개합니다.
     @PatchMapping("/active_zone")
-    public ZoneDto activeZone(@RequestParam("zoneId") Long zoneId, @RequestBody ActiveRequest request) {
-        return zoneService.changeActive(zoneId, request.active());
+    public ZoneDto activeZone(@AuthenticationPrincipal LoginUser loginUser, @RequestParam("zoneId") Long zoneId, @RequestBody ActiveRequest request) {
+        return zoneService.changeActive(loginUser, zoneId, request.active());
     }
 
     // 구역 등록 요청 데이터입니다.

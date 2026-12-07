@@ -4,6 +4,9 @@ import com.example.chagok.Register.model.dto.RegisterDto;
 import com.example.chagok.Register.service.RegisterService;
 import com.example.chagok.vehicle.model.dto.VehicleDto;
 
+import com.example.chagok.config.jwt.LoginUser;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -20,14 +23,14 @@ public class RegisterController {
 
     // 회원에게 등록된 차량 정보를 조회합니다.
     @GetMapping("/get_register")
-    public List<VehicleDto> getRegister(@RequestParam("memberId") Long memberId) {
-        return registerService.getRegisteredVehicles(memberId);
+    public List<VehicleDto> getRegister(@AuthenticationPrincipal LoginUser loginUser, @RequestParam("memberId") Long memberId) {
+        return registerService.getRegisteredVehicles(loginUser, memberId);
     }
 
     // 회원과 차량의 등록 관계를 추가합니다.
     @PostMapping("/post_register")
-    public ResponseEntity<RegisterDto> postRegister(@RequestBody CreateRequest request) {
-        RegisterDto register = registerService.createRegister(request.memberId(), request.vehicleId());
+    public ResponseEntity<RegisterDto> postRegister(@AuthenticationPrincipal LoginUser loginUser, @RequestBody CreateRequest request) {
+        RegisterDto register = registerService.createRegister(loginUser, request.memberId(), request.vehicleId());
         return ResponseEntity.status(HttpStatus.CREATED).body(register);
     }
 

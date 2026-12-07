@@ -30,7 +30,7 @@ public class AccessChecker {
 
     // 회원 본인 확인 (조회용)
     // 회원: 자기 memberId만 통과
-    // 관리자: 회원 정보 조회·관리가 필요하므로 통과(다만, 삭제된 관리자의 토큰은 불가)
+    // 관리자: DB에 존재하는 계정인지 확인한 뒤 통과
     public void checkOwner(LoginUser loginUser, Long memberId) {
         requireLogin(loginUser);
         if (loginUser.isAdmin()) {
