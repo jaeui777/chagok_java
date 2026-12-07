@@ -1,5 +1,7 @@
 package com.example.chagok.parking_zone.service;
 
+import com.example.chagok.auth.service.AccessChecker;
+import com.example.chagok.config.jwt.LoginUser;
 import com.example.chagok.parking_floor.model.entity.FloorEntity;
 import com.example.chagok.parking_zone.model.entity.ZoneEntity;
 import com.example.chagok.parking_zone.repository.ZoneRepository;
@@ -23,11 +25,13 @@ public class ZoneService {
 
     private final ZoneRepository zoneRepository;
     private final EntityManager entityManager;
+    private final AccessChecker accessChecker;
 
     // 층과 입력값, 이름 중복을 확인한 뒤 구역을 저장합니다.
     @Transactional
-    public ZoneDto createZone(Long floorId, String zoneName, String description) {
+    public ZoneDto createZone(LoginUser loginUser, Long floorId, String zoneName, String description) {
         FloorEntity floor = findFloor(floorId);
+        accessChecker.checkAdminBranch(loginUser, floor.getBranch().getBranchId());
         String name = validateName(zoneName);
         if (description != null && description.length() > 100) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "구역 설명은 100자 이하여야 합니다.");
@@ -48,8 +52,9 @@ public class ZoneService {
 
     // 같은 층의 이름 중복을 확인한 뒤 구역명을 변경합니다.
     @Transactional
-    public ZoneDto updateZone(Long zoneId, String zoneName) {
+    public ZoneDto updateZone(LoginUser loginUser, Long zoneId, String zoneName) {
         ZoneEntity zone = findZone(zoneId);
+        accessChecker.checkAdminBranch(loginUser, zone.getFloor().getBranch().getBranchId());
         String name = validateName(zoneName);
         if (!name.equals(zone.getZoneName())
                 && zoneRepository.existsByFloor_FloorIdAndZoneName(zone.getFloor().getFloorId(), name)) {
@@ -61,11 +66,12 @@ public class ZoneService {
 
     // 전달받은 사용 여부를 구역에 반영합니다.
     @Transactional
-    public ZoneDto changeActive(Long zoneId, Boolean active) {
+    public ZoneDto changeActive(LoginUser loginUser, Long zoneId, Boolean active) {
         if (active == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "active 값이 필요합니다.");
         }
         ZoneEntity zone = findZone(zoneId);
+        accessChecker.checkAdminBranch(loginUser, zone.getFloor().getBranch().getBranchId());
         zone.changeActive(active);
         return saveZone(zone);
     }

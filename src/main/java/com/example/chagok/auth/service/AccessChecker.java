@@ -30,10 +30,11 @@ public class AccessChecker {
 
     // 회원 본인 확인
     // 회원: 자기 memberId만 통과
-    // 관리자: 회원 정보 조회·관리가 필요하므로 통과
+    // 관리자: DB에 존재하는 계정인지 확인한 뒤 통과
     public void checkOwner(LoginUser loginUser, Long memberId) {
         requireLogin(loginUser);
         if (loginUser.isAdmin()) {
+            findAdmin(loginUser);
             return;
         }
         if (!loginUser.isMember() || !loginUser.id().equals(memberId)) {

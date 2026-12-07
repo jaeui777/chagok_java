@@ -3,6 +3,9 @@ package com.example.chagok.parking_seat.controller;
 import com.example.chagok.parking_seat.model.dto.SeatDto;
 import com.example.chagok.parking_seat.model.entity.SeatType;
 import com.example.chagok.parking_seat.service.SeatService;
+import com.example.chagok.config.jwt.LoginUser;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,8 +22,8 @@ public class SeatController {
 
     // 구역에 새 주차면을 등록합니다.
     @PostMapping("/post_seats")
-    public ResponseEntity<SeatDto> postSeat(@RequestBody CreateRequest request) {
-        SeatDto seat = seatService.createSeat(request.zoneId(), request.seatNo(), request.seatType());
+    public ResponseEntity<SeatDto> postSeat(@AuthenticationPrincipal LoginUser loginUser, @RequestBody CreateRequest request) {
+        SeatDto seat = seatService.createSeat(loginUser, request.zoneId(), request.seatNo(), request.seatType());
         return ResponseEntity.status(HttpStatus.CREATED).body(seat);
     }
 
@@ -32,14 +35,14 @@ public class SeatController {
 
     // 주차면 번호와 유형을 수정합니다.
     @PatchMapping("/patch_seats")
-    public SeatDto patchSeat(@RequestParam("seatId") Long seatId, @RequestBody UpdateRequest request) {
-        return seatService.updateSeat(seatId, request.seatNo(), request.seatType());
+    public SeatDto patchSeat(@AuthenticationPrincipal LoginUser loginUser, @RequestParam("seatId") Long seatId, @RequestBody UpdateRequest request) {
+        return seatService.updateSeat(loginUser, seatId, request.seatNo(), request.seatType());
     }
 
     // 주차면 사용을 중지하거나 재개합니다.
     @PatchMapping("/active_seats")
-    public SeatDto activeSeat(@RequestParam("seatId") Long seatId, @RequestBody ActiveRequest request) {
-        return seatService.changeActive(seatId, request.active());
+    public SeatDto activeSeat(@AuthenticationPrincipal LoginUser loginUser, @RequestParam("seatId") Long seatId, @RequestBody ActiveRequest request) {
+        return seatService.changeActive(loginUser, seatId, request.active());
     }
 
     // 지점에서 현재 이용 가능한 빈자리 수를 조회합니다.

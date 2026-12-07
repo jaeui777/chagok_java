@@ -2,6 +2,7 @@ package com.example.chagok.config.jwt;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -22,6 +23,9 @@ import jakarta.servlet.http.HttpServletResponse;
 // 요청에 담긴 JWT를 검사하고 인증 정보를 등록
 public class JwtFilter extends OncePerRequestFilter {
 
+    private static final Set<String> PUBLIC_POST_PATHS = Set.of(
+            "/login_member", "/login_admin", "/post_member");
+
     private final JwtProvider jwtProvider;
     private final AuthenticationEntryPoint authenticationEntryPoint;
 
@@ -31,6 +35,15 @@ public class JwtFilter extends OncePerRequestFilter {
 
         this.jwtProvider = jwtProvider;
         this.authenticationEntryPoint = authenticationEntryPoint;
+    }
+
+    // 로그인·회원가입은 만료되거나 잘못된 토큰이 붙어도 처리합니다.
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        String path = request.getRequestURI()
+                .substring(request.getContextPath().length());
+        return "POST".equals(request.getMethod())
+                && PUBLIC_POST_PATHS.contains(path);
     }
 
     @Override
@@ -61,26 +74,17 @@ public class JwtFilter extends OncePerRequestFilter {
             // 4. Bearer 뒤에 있는 토큰 문자열 꺼내기 -> 토큰
             String token = authorization.substring(7).trim();
 
-            // 5. 토큰의 서명·만료·사용자 정보를 검증
-            if (!jwtProvider.validateToken(token)) {
-                throw new BadCredentialsException("유효하지 않은 토큰입니다.");
-            }
+            // 5. 토큰을 한 번 검증하고 로그인 사용자 정보를 가져옵니다.
+            LoginUser loginUser = jwtProvider.getLoginUser(token);
 
-            // 6. 토큰에서 사용자 ID와 권한을 추출
-            Long id = jwtProvider.getId(token);
-            String role = jwtProvider.getRole(token);
-
-            // 7. 로그인 사용자 정보를 생성
-            LoginUser loginUser = new LoginUser(id, role);
-
-            // 8. Spring Security가 사용할 인증정보를 생성
+            // 6. Spring Security가 사용할 인증정보를 생성
             UsernamePasswordAuthenticationToken authentication =
                     new UsernamePasswordAuthenticationToken(
                             loginUser,
                             null,
-                            List.of(new SimpleGrantedAuthority(role)));
+                            List.of(new SimpleGrantedAuthority(loginUser.role())));
 
-            // 9. 현재 요청의 인증 정보로 등록
+            // 7. 현재 요청의 인증 정보로 등록
             SecurityContext context = SecurityContextHolder.createEmptyContext();
             context.setAuthentication(authentication);
             SecurityContextHolder.setContext(context);
@@ -99,7 +103,7 @@ public class JwtFilter extends OncePerRequestFilter {
             return;
         }
 
-        // 10. 인증 정보 등록 후 다음 필터로 전달합니다.
+        // 8. 인증 정보 등록 후 다음 필터로 전달합니다.
         filterChain.doFilter(request, response);
     }
 }

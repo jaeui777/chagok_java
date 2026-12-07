@@ -1,5 +1,7 @@
 package com.example.chagok.register.service;
 
+import com.example.chagok.auth.service.AccessChecker;
+import com.example.chagok.config.jwt.LoginUser;
 import com.example.chagok.member.model.entity.MemberEntity;
 import com.example.chagok.register.model.dto.RegisterDto;
 import com.example.chagok.register.model.entity.RegisterEntity;
@@ -26,9 +28,11 @@ public class RegisterService {
     private final RegisterRepository registerRepository;
     private final VehicleRepository vehicleRepository;
     private final EntityManager entityManager;
+    private final AccessChecker accessChecker;
 
     // 회원 존재 여부를 확인하고 등록 차량 목록을 DTO로 반환합니다.
-    public List<VehicleDto> getRegisteredVehicles(Long memberId) {
+    public List<VehicleDto> getRegisteredVehicles(LoginUser loginUser, Long memberId) {
+        accessChecker.checkOwner(loginUser, memberId);
         findMember(memberId);
         return registerRepository.findAllByMember_MemberId(memberId).stream()
                 .map(RegisterEntity::getVehicle)
@@ -36,9 +40,14 @@ public class RegisterService {
                 .toList();
     }
 
-    // 회원·차량 존재 여부와 중복을 확인한 뒤 등록 관계를 저장합니다.
+    // 관리자가 회원·차량을 확인한 뒤 기존 차량의 등록 관계를 저장합니다.
     @Transactional
-    public RegisterDto createRegister(Long memberId, Long vehicleId) {
+    public RegisterDto createRegister(LoginUser loginUser, Long memberId, Long vehicleId) {
+        accessChecker.checkOwner(loginUser, memberId);
+        // 신규 회원 차량은 생성 시 자동 연결하며, 기존 차량 연결은 관리자가 확인합니다.
+        if (!loginUser.isAdmin()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "기존 차량 연결은 관리자 확인이 필요합니다.");
+        }
         MemberEntity member = findMember(memberId);
         if (vehicleId == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "vehicleId가 필요합니다.");
