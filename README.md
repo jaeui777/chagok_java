@@ -18,7 +18,7 @@ $b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create
 - 값은 **Base64 형식, 32바이트 이상**이어야 합니다. 위 명령을 쓰면 조건을 만족합니다.
 - 팀원마다 서로 다른 값을 써도 됩니다. 토큰은 각자 띄운 서버가 발급하고 검증합니다.
 
-### 2. `.env` 파일 만들기
+### 2. `.env` 파일 만들기x
 
 프로젝트 루트(`build.gradle`이 있는 폴더)에 이름이 정확히 **`.env`** 인 파일을 만들고, 1번에서 나온 값을 넣습니다.
 
