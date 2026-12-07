@@ -1,20 +1,22 @@
--- 주차장 샘플 데이터
+-- PostgreSQL용 주차장 샘플 데이터
+-- JPA 엔티티로 테이블을 생성한 빈 개발용 DB에서 한 번 실행하세요.
+-- 데이터 입력 후 9개 테이블의 ID 시퀀스를 다음 사용 가능한 값으로 설정합니다.
 -- 기본 키를 명시하므로 빈 테스트 DB에서 한 번 실행하는 것을 전제로 합니다.
 -- 운영 시간 컬럼은 open_time, close_time으로 나누어 사용합니다.
 -- Vehicle.seat_id에는 차량의 현재 주차면을 저장합니다.
 -- NEEDS_CHECK 예시는 차량이 식별되었지만 주차면이 확인되지 않은 경우입니다.
 
-SET NAMES utf8mb4;
-START TRANSACTION;
+SET client_encoding = 'UTF8';
+BEGIN;
 
 -- Branch (3 rows)
-INSERT INTO `branch` (`branch_id`, `branch_code`, `name`, `address`, `open_time`, `close_time`, `status`, `updated_at`) VALUES
+INSERT INTO branch (branch_id, branch_code, name, address, open_time, close_time, status, updated_at) VALUES
     (1, 'GN001', '강남점', '서울특별시 강남구 테헤란로 123', '10:30:00', '20:00:00', 'OPERATING', '2026-11-20 09:00:00'),
     (2, 'PG002', '판교점', '경기도 성남시 분당구 판교역로 45', '10:30:00', '21:00:00', 'OPERATING', '2026-11-20 09:00:00'),
     (3, 'BS003', '부산점', '부산광역시 해운대구 센텀남대로 67', '10:30:00', '20:00:00', 'PAUSED', '2026-11-25 18:30:00');
 
 -- Parking_floor (7 rows)
-INSERT INTO `parking_floor` (`floor_id`, `branch_id`, `floor_name`, `floor_order`, `floor_type`, `is_active`, `description`, `updated_at`) VALUES
+INSERT INTO parking_floor (floor_id, branch_id, floor_name, floor_order, floor_type, is_active, description, updated_at) VALUES
     (1, 1, 'B1', -1, 'VIP_ONLY', TRUE, 'VIP 전용층', '2026-11-20 09:00:00'),
     (2, 1, 'B2', -2, 'NORMAL', TRUE, '일반 주차층', '2026-11-20 09:00:00'),
     (3, 1, 'B3', -3, 'NORMAL', TRUE, '일반 주차층', '2026-11-20 09:00:00'),
@@ -24,7 +26,7 @@ INSERT INTO `parking_floor` (`floor_id`, `branch_id`, `floor_name`, `floor_order
     (7, 3, 'B2', -2, 'NORMAL', TRUE, '일반 주차층', '2026-11-20 09:00:00');
 
 -- Parking_zone (14 rows)
-INSERT INTO `parking_zone` (`zone_id`, `floor_id`, `zone_name`, `is_active`, `description`, `updated_at`) VALUES
+INSERT INTO parking_zone (zone_id, floor_id, zone_name, is_active, description, updated_at) VALUES
     (1, 1, 'A', TRUE, '엘리베이터 인접', '2026-11-20 09:00:00'),
     (2, 1, 'B', TRUE, '전기차 충전 구역', '2026-11-20 09:00:00'),
     (3, 2, 'A', TRUE, '엘리베이터 인접', '2026-11-20 09:00:00'),
@@ -41,7 +43,7 @@ INSERT INTO `parking_zone` (`zone_id`, `floor_id`, `zone_name`, `is_active`, `de
     (14, 7, 'B', TRUE, '전기차 충전 구역', '2026-11-20 09:00:00');
 
 -- Parking_seat (42 rows)
-INSERT INTO `parking_seat` (`seat_id`, `zone_id`, `seat_no`, `seat_type`, `is_active`, `occupancy_status`, `last_detected_at`, `updated_at`) VALUES
+INSERT INTO parking_seat (seat_id, zone_id, seat_no, seat_type, is_active, occupancy_status, last_detected_at, updated_at) VALUES
     (1, 1, 'A-01', 'NORMAL', TRUE, 'OCCUPIED', '2026-11-26 15:00:00', '2026-11-26 15:00:00'),
     (2, 1, 'A-02', 'NORMAL', TRUE, 'EMPTY', '2026-11-26 15:00:00', '2026-11-26 15:00:00'),
     (3, 1, 'A-03', 'NORMAL', TRUE, 'EMPTY', '2026-11-26 15:00:00', '2026-11-26 15:00:00'),
@@ -86,7 +88,7 @@ INSERT INTO `parking_seat` (`seat_id`, `zone_id`, `seat_no`, `seat_type`, `is_ac
     (42, 14, 'B-03', 'EV', TRUE, 'UNKNOWN', NULL, '2026-11-20 09:00:00');
 
 -- Vehicle (30 rows)
-INSERT INTO `vehicle` (`vehicle_id`, `plate_number`, `vehicle_size`, `vehicle_type`, `updated_at`, `seat_id`) VALUES
+INSERT INTO vehicle (vehicle_id, plate_number, vehicle_size, vehicle_type, updated_at, seat_id) VALUES
     (1, '12가 3456', '소', 'NORMAL', '2026-11-26 14:10:00', 1),
     (2, '13나 3529', '중', 'EV', '2026-11-26 14:10:00', 10),
     (3, '14다 3602', '대', 'NORMAL', '2026-11-26 14:10:00', 14),
@@ -119,7 +121,7 @@ INSERT INTO `vehicle` (`vehicle_id`, `plate_number`, `vehicle_size`, `vehicle_ty
     (30, '41하 5573', '대', 'NORMAL', '2026-11-20 09:00:00', NULL);
 
 -- Member (16 rows)
-INSERT INTO `member` (`member_id`, `login_id`, `password`, `name`, `phone`, `grade`, `status`, `updated_at`) VALUES
+INSERT INTO member (member_id, login_id, password, name, phone, grade, status, updated_at) VALUES
     (2, 'user01', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', '김민수', '010-0000-0001', 'VIP', 'ACTIVE', '2026-11-20 09:00:00'),
     (3, 'user02', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', '이서연', '010-0000-0002', 'NORMAL', 'ACTIVE', '2026-11-20 09:00:00'),
     (4, 'user03', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', '박지훈', '010-0000-0003', 'NORMAL', 'ACTIVE', '2026-11-20 09:00:00'),
@@ -138,7 +140,7 @@ INSERT INTO `member` (`member_id`, `login_id`, `password`, `name`, `phone`, `gra
     (17, 'user16', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', '서준호', '010-0000-0016', 'VIP', 'DORMANT', '2026-11-20 09:00:00');
 
 -- Register (24 rows)
-INSERT INTO `register` (`register_id`, `vehicle_id`, `member_id`, `registered_at`) VALUES
+INSERT INTO register (register_id, vehicle_id, member_id, registered_at) VALUES
     (1, 1, 2, '2026-11-22 15:30:00'),
     (2, 2, 3, '2026-11-22 15:30:00'),
     (3, 3, 4, '2026-11-22 15:30:00'),
@@ -165,7 +167,7 @@ INSERT INTO `register` (`register_id`, `vehicle_id`, `member_id`, `registered_at
     (24, 2, 2, '2026-11-24 10:00:00');
 
 -- Parking_record (63 rows)
-INSERT INTO `parking_record` (`record_id`, `branch_id`, `seat_id`, `vehicle_id`, `entry_time`, `exit_time`, `status`, `updated_at`) VALUES
+INSERT INTO parking_record (record_id, branch_id, seat_id, vehicle_id, entry_time, exit_time, status, updated_at) VALUES
     (1, 2, 21, 1, '2026-11-23 11:00:00', '2026-11-23 12:00:00', 'EXITED', '2026-11-23 12:00:00'),
     (2, 1, 10, 2, '2026-11-23 11:20:00', '2026-11-23 12:20:00', 'EXITED', '2026-11-23 12:20:00'),
     (3, 2, 26, 3, '2026-11-23 11:40:00', '2026-11-23 12:40:00', 'EXITED', '2026-11-23 12:40:00'),
@@ -231,10 +233,21 @@ INSERT INTO `parking_record` (`record_id`, `branch_id`, `seat_id`, `vehicle_id`,
     (63, 1, NULL, 26, '2026-11-26 14:20:05', NULL, 'NEEDS_CHECK', '2026-11-26 14:21:00');
 
 -- Admin (4 rows)
-INSERT INTO `admin` (`admin_id`, `branch_id`, `name`, `login_id`, `password`, `updated_at`) VALUES
+INSERT INTO admin (admin_id, branch_id, name, login_id, password, updated_at) VALUES
     (1, 1, '강민수', 'admin01', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', '2026-11-20 09:00:00'),
     (2, 2, '홍길동', 'admin02', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', '2026-11-20 09:00:00'),
     (3, 2, '김이박', 'admin03', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', '2026-11-20 09:00:00'),
     (4, 3, '손지수', 'admin04', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', '2026-11-20 09:00:00');
+
+-- 샘플에 사용한 ID 다음부터 자동 생성되도록 시퀀스 동기화
+SELECT setval(pg_get_serial_sequence('branch', 'branch_id'), COALESCE(MAX(branch_id), 0) + 1, false) FROM branch;
+SELECT setval(pg_get_serial_sequence('parking_floor', 'floor_id'), COALESCE(MAX(floor_id), 0) + 1, false) FROM parking_floor;
+SELECT setval(pg_get_serial_sequence('parking_zone', 'zone_id'), COALESCE(MAX(zone_id), 0) + 1, false) FROM parking_zone;
+SELECT setval(pg_get_serial_sequence('parking_seat', 'seat_id'), COALESCE(MAX(seat_id), 0) + 1, false) FROM parking_seat;
+SELECT setval(pg_get_serial_sequence('vehicle', 'vehicle_id'), COALESCE(MAX(vehicle_id), 0) + 1, false) FROM vehicle;
+SELECT setval(pg_get_serial_sequence('member', 'member_id'), COALESCE(MAX(member_id), 0) + 1, false) FROM member;
+SELECT setval(pg_get_serial_sequence('register', 'register_id'), COALESCE(MAX(register_id), 0) + 1, false) FROM register;
+SELECT setval(pg_get_serial_sequence('parking_record', 'record_id'), COALESCE(MAX(record_id), 0) + 1, false) FROM parking_record;
+SELECT setval(pg_get_serial_sequence('admin', 'admin_id'), COALESCE(MAX(admin_id), 0) + 1, false) FROM admin;
 
 COMMIT;
