@@ -1,6 +1,7 @@
 package com.example.chagok.auth.service;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -28,16 +29,27 @@ public class AccessChecker {
         }
     }
 
-    // 회원 본인 확인
+    // 회원 본인 확인 (조회용)
     // 회원: 자기 memberId만 통과
-    // 관리자: 회원 정보 조회·관리가 필요하므로 통과
+    // 관리자: 회원 정보 조회·관리가 필요하므로 통과(다만, 삭제된 관리자의 토큰은 불가)
     public void checkOwner(LoginUser loginUser, Long memberId) {
         requireLogin(loginUser);
         if (loginUser.isAdmin()) {
+            findAdmin(loginUser); // 삭제된 관리자 토큰이면 401
             return;
         }
         if (!loginUser.isMember() || !loginUser.id().equals(memberId)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "본인 정보만 접근할 수 있습니다.");
+        }
+    }
+
+    // 회원 본인만 허용(관리자도 통과 불가)
+    // 정보 수정·삭제 등 본인만 해야 하는 작업에서 사용
+    // patch_member, delete_member
+    public void checkSelf(LoginUser loginUser, Long memberId) {
+        requireLogin(loginUser);
+        if (!loginUser.isMember() || !loginUser.id().equals(memberId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "본인 정보만 변경할 수 있습니다.");
         }
     }
 
