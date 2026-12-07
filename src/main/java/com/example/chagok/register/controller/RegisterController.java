@@ -1,10 +1,11 @@
-package com.example.chagok.Register.controller;
+package com.example.chagok.register.controller;
 
-import com.example.chagok.Register.model.dto.RegisterDto;
-import com.example.chagok.Register.service.RegisterService;
 import com.example.chagok.vehicle.model.dto.VehicleDto;
 
 import com.example.chagok.config.jwt.LoginUser;
+import com.example.chagok.register.model.dto.RegisterDto;
+import com.example.chagok.register.service.RegisterService;
+
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 
 import lombok.RequiredArgsConstructor;
