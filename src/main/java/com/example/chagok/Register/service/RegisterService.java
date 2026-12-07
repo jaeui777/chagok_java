@@ -1,11 +1,11 @@
-package com.example.chagok.register.service;
+package com.example.chagok.Register.service;
 
 import com.example.chagok.auth.service.AccessChecker;
 import com.example.chagok.config.jwt.LoginUser;
 import com.example.chagok.member.model.entity.MemberEntity;
-import com.example.chagok.register.model.dto.RegisterDto;
-import com.example.chagok.register.model.entity.RegisterEntity;
-import com.example.chagok.register.repository.RegisterRepository;
+import com.example.chagok.Register.model.dto.RegisterDto;
+import com.example.chagok.Register.model.entity.RegisterEntity;
+import com.example.chagok.Register.repository.RegisterRepository;
 import com.example.chagok.vehicle.model.dto.VehicleDto;
 import com.example.chagok.vehicle.model.entity.VehicleEntity;
 import com.example.chagok.vehicle.repository.VehicleRepository;

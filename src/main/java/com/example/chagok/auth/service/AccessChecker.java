@@ -28,17 +28,27 @@ public class AccessChecker {
         }
     }
 
-    // 회원 본인 확인
+    // 회원 본인 확인 (조회용)
     // 회원: 자기 memberId만 통과
     // 관리자: DB에 존재하는 계정인지 확인한 뒤 통과
     public void checkOwner(LoginUser loginUser, Long memberId) {
         requireLogin(loginUser);
         if (loginUser.isAdmin()) {
-            findAdmin(loginUser);
+            findAdmin(loginUser); // 삭제된 관리자 토큰이면 401
             return;
         }
         if (!loginUser.isMember() || !loginUser.id().equals(memberId)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "본인 정보만 접근할 수 있습니다.");
+        }
+    }
+
+    // 회원 본인만 허용(관리자도 통과 불가)
+    // 정보 수정·삭제 등 본인만 해야 하는 작업에서 사용
+    // patch_member, delete_member
+    public void checkSelf(LoginUser loginUser, Long memberId) {
+        requireLogin(loginUser);
+        if (!loginUser.isMember() || !loginUser.id().equals(memberId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "본인 정보만 변경할 수 있습니다.");
         }
     }
 

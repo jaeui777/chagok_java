@@ -1,4 +1,4 @@
-package com.example.chagok.register.model.dto;
+package com.example.chagok.Register.model.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -7,7 +7,9 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
-import com.example.chagok.register.model.entity.RegisterEntity;
+import com.example.chagok.Register.model.entity.RegisterEntity;
+
+
 
 @Getter
 @Builder

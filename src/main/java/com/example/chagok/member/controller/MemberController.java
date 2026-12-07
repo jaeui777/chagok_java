@@ -2,6 +2,7 @@ package com.example.chagok.member.controller;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -10,7 +11,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.example.chagok.config.jwt.LoginUser;
 import com.example.chagok.member.model.dto.MemberDto;
+import com.example.chagok.member.model.dto.MemberSignupRequest;
+import com.example.chagok.member.model.dto.MemberStatusRequest;
+import com.example.chagok.member.model.dto.MemberUpdateRequest;
 import com.example.chagok.member.service.MemberService;
 
 import lombok.RequiredArgsConstructor;
@@ -24,26 +29,38 @@ public class MemberController {
 
     // 25. 회원 추가(회원가입)
     @PostMapping("/post_member")
-    public ResponseEntity<MemberDto> postMember(@RequestBody MemberDto dto) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(memberService.createMember(dto));
+    public ResponseEntity<MemberDto> postMember(@RequestBody MemberSignupRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(memberService.createMember(request));
     }
 
     // 26. 회원정보 조회
     @GetMapping("/get_member")
-    public MemberDto getMember(@RequestParam("memberId") Long memberId) {
-        return memberService.getMember(memberId);
+    public MemberDto getMember(@AuthenticationPrincipal LoginUser loginUser,
+            @RequestParam("memberId") Long memberId) {
+        return memberService.getMember(loginUser, memberId);
     }
 
-    // 27. 회원정보 수정
+    // 27. 회원정보 수정 (본인)
     @PatchMapping("/patch_member")
-    public MemberDto patchMember(@RequestParam("memberId") Long memberId, @RequestBody MemberDto dto) {
-        return memberService.updateMember(memberId, dto);
+    public MemberDto patchMember(@AuthenticationPrincipal LoginUser loginUser,
+            @RequestParam("memberId") Long memberId,
+            @RequestBody MemberUpdateRequest request) {
+        return memberService.updateMember(loginUser, memberId, request);
+    }
+
+    // 회원 등급·상태 변경 (관리자 전용)
+    @PatchMapping("/patch_memberStatus")
+    public MemberDto patchMemberStatus(@AuthenticationPrincipal LoginUser loginUser,
+            @RequestParam("memberId") Long memberId,
+            @RequestBody MemberStatusRequest request) {
+        return memberService.updateGradeStatus(loginUser, memberId, request);
     }
 
     // 28. 회원 삭제(회원탈퇴): status를 WITHDRAWN으로 변경 (성공 시 204)
     @DeleteMapping("/delete_member")
-    public ResponseEntity<Void> deleteMember(@RequestParam("memberId") Long memberId) {
-        memberService.deleteMember(memberId);
+    public ResponseEntity<Void> deleteMember(@AuthenticationPrincipal LoginUser loginUser,
+            @RequestParam("memberId") Long memberId) {
+        memberService.deleteMember(loginUser, memberId);
         return ResponseEntity.noContent().build();
     }
 }

@@ -15,6 +15,9 @@ import com.example.chagok.branch.service.BranchService;
 
 import lombok.RequiredArgsConstructor;
 
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import com.example.chagok.config.jwt.LoginUser;
+
 // 지점 관련 HTTP 요청을 받아 서비스에 전달
 @RestController
 @RequiredArgsConstructor
@@ -36,8 +39,8 @@ public class BranchController {
 
     // 3. 지점 정보 수정
     @PatchMapping("/patch_branch")
-    public BranchDto patchBranch(@RequestParam("branchId") Long branchId, @RequestBody BranchDto dto) {
-        return branchService.updateBranch(branchId, dto);
+    public BranchDto patchBranch(@AuthenticationPrincipal LoginUser loginUser, @RequestParam("branchId") Long branchId, @RequestBody BranchDto dto) {
+        return branchService.updateBranch(loginUser, branchId, dto);
     }
 
     // 4. 지점 삭제 (성공 시 204)

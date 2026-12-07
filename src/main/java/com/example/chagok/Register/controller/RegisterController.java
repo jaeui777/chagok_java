@@ -1,7 +1,7 @@
-package com.example.chagok.register.controller;
+package com.example.chagok.Register.controller;
 
-import com.example.chagok.register.model.dto.RegisterDto;
-import com.example.chagok.register.service.RegisterService;
+import com.example.chagok.Register.model.dto.RegisterDto;
+import com.example.chagok.Register.service.RegisterService;
 import com.example.chagok.vehicle.model.dto.VehicleDto;
 
 import com.example.chagok.config.jwt.LoginUser;

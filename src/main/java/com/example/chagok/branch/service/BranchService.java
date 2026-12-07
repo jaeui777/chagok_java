@@ -13,12 +13,16 @@ import com.example.chagok.branch.repository.BranchRepository;
 
 import lombok.RequiredArgsConstructor;
 
+import com.example.chagok.auth.service.AccessChecker;
+import com.example.chagok.config.jwt.LoginUser;
+
 // 지점 등록·조회·수정·삭제 로직
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class BranchService {
 
+    private final AccessChecker accessChecker;
     private final BranchRepository branchRepository;
 
     // 1. 새 지점 추가
@@ -45,8 +49,9 @@ public class BranchService {
 
     // 3. 지점 정보 수정 (보낸 값만 수정)
     @Transactional
-    public BranchDto updateBranch(Long branchId, BranchDto dto) {
+    public BranchDto updateBranch(LoginUser loginUser, Long branchId, BranchDto dto) {
         BranchEntity branch = findBranch(branchId);
+        accessChecker.checkAdminBranch(loginUser, branchId); // 자신 소속의 지점만 수정할 수 있다.
 
         if (dto.getBranchCode() != null && !dto.getBranchCode().equals(branch.getBranchCode())) {
             if (branchRepository.existsByBranchCode(dto.getBranchCode())) {
