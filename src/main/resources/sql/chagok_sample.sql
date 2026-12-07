@@ -1,3 +1,4 @@
+-- Active: 1796357272930@@127.0.0.1@5432@chagok
 -- PostgreSQL용 주차장 샘플 데이터
 -- JPA 엔티티로 테이블을 생성한 빈 개발용 DB에서 한 번 실행하세요.
 -- 데이터 입력 후 9개 테이블의 ID 시퀀스를 다음 사용 가능한 값으로 설정합니다.
@@ -122,22 +123,22 @@ INSERT INTO vehicle (vehicle_id, plate_number, vehicle_size, vehicle_type, updat
 
 -- Member (16 rows)
 INSERT INTO member (member_id, login_id, password, name, phone, grade, status, updated_at) VALUES
-    (2, 'user01', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', '김민수', '010-0000-0001', 'VIP', 'ACTIVE', '2026-11-20 09:00:00'),
-    (3, 'user02', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', '이서연', '010-0000-0002', 'NORMAL', 'ACTIVE', '2026-11-20 09:00:00'),
-    (4, 'user03', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', '박지훈', '010-0000-0003', 'NORMAL', 'ACTIVE', '2026-11-20 09:00:00'),
-    (5, 'user04', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', '최유나', '010-0000-0004', 'NORMAL', 'ACTIVE', '2026-11-20 09:00:00'),
-    (6, 'user05', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', '정하준', '010-0000-0005', 'VIP', 'ACTIVE', '2026-11-20 09:00:00'),
-    (7, 'user06', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', '윤서준', '010-0000-0006', 'VIP', 'ACTIVE', '2026-11-20 09:00:00'),
-    (8, 'user07', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', '한지우', '010-0000-0007', 'NORMAL', 'DORMANT', '2026-11-20 09:00:00'),
-    (9, 'user08', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', '오지민', '010-0000-0008', 'NORMAL', 'ACTIVE', '2026-11-20 09:00:00'),
-    (10, 'user09', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', '임도윤', '010-0000-0009', 'NORMAL', 'ACTIVE', '2026-11-20 09:00:00'),
-    (11, 'user10', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', '강수아', '010-0000-0010', 'NORMAL', 'ACTIVE', '2026-11-20 09:00:00'),
-    (12, 'user11', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', '배현우', '010-0000-0011', 'VIP', 'ACTIVE', '2026-11-20 09:00:00'),
-    (13, 'user12', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', '조은서', '010-0000-0012', 'NORMAL', 'ACTIVE', '2026-11-20 09:00:00'),
-    (14, 'user13', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', '신예린', '010-0000-0013', 'NORMAL', 'ACTIVE', '2026-11-20 09:00:00'),
-    (15, 'user14', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', '장시우', '010-0000-0014', 'NORMAL', 'ACTIVE', '2026-11-20 09:00:00'),
-    (16, 'user15', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', '문채원', '010-0000-0015', 'NORMAL', 'ACTIVE', '2026-11-20 09:00:00'),
-    (17, 'user16', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', '서준호', '010-0000-0016', 'VIP', 'DORMANT', '2026-11-20 09:00:00');
+    (2, 'user01', '$2a$10$S.eqw2.jlqXeT8dlUIxAXeQLGOLIM8eev2426L5zFsDfbSX8BYdIy', '김민수', '010-0000-0001', 'VIP', 'ACTIVE', '2026-11-20 09:00:00'),
+    (3, 'user02', '$2a$10$S.eqw2.jlqXeT8dlUIxAXeQLGOLIM8eev2426L5zFsDfbSX8BYdIy', '이서연', '010-0000-0002', 'NORMAL', 'ACTIVE', '2026-11-20 09:00:00'),
+    (4, 'user03', '$2a$10$S.eqw2.jlqXeT8dlUIxAXeQLGOLIM8eev2426L5zFsDfbSX8BYdIy', '박지훈', '010-0000-0003', 'NORMAL', 'ACTIVE', '2026-11-20 09:00:00'),
+    (5, 'user04', '$2a$10$S.eqw2.jlqXeT8dlUIxAXeQLGOLIM8eev2426L5zFsDfbSX8BYdIy', '최유나', '010-0000-0004', 'NORMAL', 'ACTIVE', '2026-11-20 09:00:00'),
+    (6, 'user05', '$2a$10$S.eqw2.jlqXeT8dlUIxAXeQLGOLIM8eev2426L5zFsDfbSX8BYdIy', '정하준', '010-0000-0005', 'VIP', 'ACTIVE', '2026-11-20 09:00:00'),
+    (7, 'user06', '$2a$10$S.eqw2.jlqXeT8dlUIxAXeQLGOLIM8eev2426L5zFsDfbSX8BYdIy', '윤서준', '010-0000-0006', 'VIP', 'ACTIVE', '2026-11-20 09:00:00'),
+    (8, 'user07', '$2a$10$S.eqw2.jlqXeT8dlUIxAXeQLGOLIM8eev2426L5zFsDfbSX8BYdIy', '한지우', '010-0000-0007', 'NORMAL', 'DORMANT', '2026-11-20 09:00:00'),
+    (9, 'user08', '$2a$10$S.eqw2.jlqXeT8dlUIxAXeQLGOLIM8eev2426L5zFsDfbSX8BYdIy', '오지민', '010-0000-0008', 'NORMAL', 'ACTIVE', '2026-11-20 09:00:00'),
+    (10, 'user09', '$2a$10$S.eqw2.jlqXeT8dlUIxAXeQLGOLIM8eev2426L5zFsDfbSX8BYdIy', '임도윤', '010-0000-0009', 'NORMAL', 'ACTIVE', '2026-11-20 09:00:00'),
+    (11, 'user10', '$2a$10$S.eqw2.jlqXeT8dlUIxAXeQLGOLIM8eev2426L5zFsDfbSX8BYdIy', '강수아', '010-0000-0010', 'NORMAL', 'ACTIVE', '2026-11-20 09:00:00'),
+    (12, 'user11', '$2a$10$S.eqw2.jlqXeT8dlUIxAXeQLGOLIM8eev2426L5zFsDfbSX8BYdIy', '배현우', '010-0000-0011', 'VIP', 'ACTIVE', '2026-11-20 09:00:00'),
+    (13, 'user12', '$2a$10$S.eqw2.jlqXeT8dlUIxAXeQLGOLIM8eev2426L5zFsDfbSX8BYdIy', '조은서', '010-0000-0012', 'NORMAL', 'ACTIVE', '2026-11-20 09:00:00'),
+    (14, 'user13', '$2a$10$S.eqw2.jlqXeT8dlUIxAXeQLGOLIM8eev2426L5zFsDfbSX8BYdIy', '신예린', '010-0000-0013', 'NORMAL', 'ACTIVE', '2026-11-20 09:00:00'),
+    (15, 'user14', '$2a$10$S.eqw2.jlqXeT8dlUIxAXeQLGOLIM8eev2426L5zFsDfbSX8BYdIy', '장시우', '010-0000-0014', 'NORMAL', 'ACTIVE', '2026-11-20 09:00:00'),
+    (16, 'user15', '$2a$10$S.eqw2.jlqXeT8dlUIxAXeQLGOLIM8eev2426L5zFsDfbSX8BYdIy', '문채원', '010-0000-0015', 'NORMAL', 'ACTIVE', '2026-11-20 09:00:00'),
+    (17, 'user16', '$2a$10$S.eqw2.jlqXeT8dlUIxAXeQLGOLIM8eev2426L5zFsDfbSX8BYdIy', '서준호', '010-0000-0016', 'VIP', 'DORMANT', '2026-11-20 09:00:00');
 
 -- Register (24 rows)
 INSERT INTO register (register_id, vehicle_id, member_id, registered_at) VALUES
@@ -234,10 +235,10 @@ INSERT INTO parking_record (record_id, branch_id, seat_id, vehicle_id, entry_tim
 
 -- Admin (4 rows)
 INSERT INTO admin (admin_id, branch_id, name, login_id, password, updated_at) VALUES
-    (1, 1, '강민수', 'admin01', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', '2026-11-20 09:00:00'),
-    (2, 2, '홍길동', 'admin02', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', '2026-11-20 09:00:00'),
-    (3, 2, '김이박', 'admin03', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', '2026-11-20 09:00:00'),
-    (4, 3, '손지수', 'admin04', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', '2026-11-20 09:00:00');
+    (1, 1, '강민수', 'admin01', '$2a$10$S.eqw2.jlqXeT8dlUIxAXeQLGOLIM8eev2426L5zFsDfbSX8BYdIy', '2026-11-20 09:00:00'),
+    (2, 2, '홍길동', 'admin02', '$2a$10$S.eqw2.jlqXeT8dlUIxAXeQLGOLIM8eev2426L5zFsDfbSX8BYdIy', '2026-11-20 09:00:00'),
+    (3, 2, '김이박', 'admin03', '$2a$10$S.eqw2.jlqXeT8dlUIxAXeQLGOLIM8eev2426L5zFsDfbSX8BYdIy', '2026-11-20 09:00:00'),
+    (4, 3, '손지수', 'admin04', '$2a$10$S.eqw2.jlqXeT8dlUIxAXeQLGOLIM8eev2426L5zFsDfbSX8BYdIy', '2026-11-20 09:00:00');
 
 -- 샘플에 사용한 ID 다음부터 자동 생성되도록 시퀀스 동기화
 SELECT setval(pg_get_serial_sequence('branch', 'branch_id'), COALESCE(MAX(branch_id), 0) + 1, false) FROM branch;
