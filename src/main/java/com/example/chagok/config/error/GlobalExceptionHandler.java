@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.dao.DataIntegrityViolationException;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -47,5 +48,11 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.BAD_REQUEST, "요청 본문(JSON) 형식이 올바르지 않습니다.", request);
     }
 
-
+    // DB 제약 조건 위반 → 409
+    // 같은 아이디로 동시에 가입하는 경우, 500(서버 에러)이 아니라 409+안내문구(사용자 요청 오류) 출력
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ApiErrorResponse> handleDataIntegrity(DataIntegrityViolationException e, HttpServletRequest request) {
+        return build(HttpStatus.CONFLICT, "이미 사용 중인 값이거나 다른 데이터와 연결되어 있어 처리할 수 없습니다.", request);
+    }
 }
+

@@ -16,6 +16,9 @@ import com.example.chagok.parking_floor.repository.FloorRepository;
 
 import lombok.RequiredArgsConstructor;
 
+import com.example.chagok.auth.service.AccessChecker;
+import com.example.chagok.config.jwt.LoginUser;
+
 // 층 생성·조회·수정·활성화 전환 로직
 @Service
 @RequiredArgsConstructor
@@ -24,14 +27,18 @@ public class FloorService {
 
     private final FloorRepository floorRepository;
     private final BranchRepository branchRepository;
+    private final AccessChecker accessChecker;
 
     // 5. 층 생성 (항상 활성 상태로 생성)
     @Transactional
-    public FloorDto createFloor(FloorDto dto) {
+    public FloorDto createFloor(LoginUser loginUser, FloorDto dto) {
         if (dto.getFloorName() == null || dto.getFloorName().isBlank() || dto.getFloorOrder() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "floorName, floorOrder가 필요합니다.");
         }
         BranchEntity branch = findBranch(dto.getBranchId());
+        
+        accessChecker.checkAdminBranch(loginUser, branch.getBranchId()); // 자기 지점에만 층 추가
+
         if (floorRepository.existsByBranch_BranchIdAndFloorName(branch.getBranchId(), dto.getFloorName())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "해당 지점에 같은 이름의 층이 있습니다.");
         }
@@ -57,8 +64,10 @@ public class FloorService {
 
     // 8. 층 정보 수정 (보낸 값만 수정, 지점·활성화 여부는 제외)
     @Transactional
-    public FloorDto updateFloor(Long floorId, FloorDto dto) {
+    public FloorDto updateFloor(LoginUser loginUser, Long floorId, FloorDto dto) {
         FloorEntity floor = findFloor(floorId);
+
+        accessChecker.checkAdminBranch(loginUser, floor.getBranch().getBranchId()); // 자기 지점 층만 수정
 
         if (dto.getFloorName() != null && !dto.getFloorName().equals(floor.getFloorName())) {
             if (floorRepository.existsByBranch_BranchIdAndFloorName(floor.getBranch().getBranchId(), dto.getFloorName())) {
@@ -75,11 +84,12 @@ public class FloorService {
 
     // 9. 층 활성화 여부 전환 (사용 중지/재개)
     @Transactional
-    public FloorDto changeActive(Long floorId, Boolean active) {
+    public FloorDto changeActive(LoginUser loginUser, Long floorId, Boolean active) {
         if (active == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "active 값이 필요합니다.");
         }
         FloorEntity floor = findFloor(floorId);
+        accessChecker.checkAdminBranch(loginUser, floor.getBranch().getBranchId()); // 자기 지점 층만 전환
         floor.setActive(active);
         return FloorDto.entityToDto(floorRepository.saveAndFlush(floor));
     }

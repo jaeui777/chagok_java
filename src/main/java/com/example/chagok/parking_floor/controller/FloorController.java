@@ -16,6 +16,9 @@ import com.example.chagok.parking_floor.service.FloorService;
 
 import lombok.RequiredArgsConstructor;
 
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import com.example.chagok.config.jwt.LoginUser;
+
 // 층 관련 HTTP 요청을 받아 서비스에 전달
 @RestController
 @RequiredArgsConstructor
@@ -23,10 +26,11 @@ public class FloorController {
 
     private final FloorService floorService;
 
-    // 5. 층 생성 (body에 branchId 포함)
+    // 5. 층 생성 (body에 branchId 포함, 자기 지점만)
     @PostMapping("/post_floor")
-    public ResponseEntity<FloorDto> postFloor(@RequestBody FloorDto dto) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(floorService.createFloor(dto));
+    public ResponseEntity<FloorDto> postFloor(@AuthenticationPrincipal LoginUser loginUser,
+            @RequestBody FloorDto dto) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(floorService.createFloor(loginUser, dto));
     }
 
     // 6. 층 하나 불러오기
@@ -41,16 +45,20 @@ public class FloorController {
         return floorService.getFloorAll(branchId);
     }
 
-    // 8. 층 정보 수정
+    // 8. 층 정보 수정 (자기 지점 층만)
     @PatchMapping("/patch_floor")
-    public FloorDto patchFloor(@RequestParam("floorId") Long floorId, @RequestBody FloorDto dto) {
-        return floorService.updateFloor(floorId, dto);
+    public FloorDto patchFloor(@AuthenticationPrincipal LoginUser loginUser,
+            @RequestParam("floorId") Long floorId,
+            @RequestBody FloorDto dto) {
+        return floorService.updateFloor(loginUser, floorId, dto);
     }
 
-    // 9. 층 활성화 여부 전환
+    // 9. 층 활성화 여부 전환 (자기 지점 층만)
     @PatchMapping("/active_floor")
-    public FloorDto activeFloor(@RequestParam("floorId") Long floorId, @RequestBody ActiveRequest request) {
-        return floorService.changeActive(floorId, request.active());
+    public FloorDto activeFloor(@AuthenticationPrincipal LoginUser loginUser,
+            @RequestParam("floorId") Long floorId,
+            @RequestBody ActiveRequest request) {
+        return floorService.changeActive(loginUser, floorId, request.active());
     }
 
     // 사용 여부를 true 또는 false로 전달
