@@ -1,8 +1,8 @@
-package com.example.chagok.Register.repository;
+package com.example.chagok.register.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import com.example.chagok.Register.model.entity.RegisterEntity;
+import com.example.chagok.register.model.entity.RegisterEntity;
 
 import java.util.List;
 import java.util.Optional;

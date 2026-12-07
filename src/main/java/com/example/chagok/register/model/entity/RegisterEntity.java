@@ -1,4 +1,4 @@
-package com.example.chagok.Register.model.entity;
+package com.example.chagok.register.model.entity;
 
 import com.example.chagok.member.model.entity.MemberEntity;
 import com.example.chagok.vehicle.model.entity.VehicleEntity;
