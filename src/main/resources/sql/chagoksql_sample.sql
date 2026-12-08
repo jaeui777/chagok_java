@@ -4,6 +4,8 @@
 -- Vehicle.seat_id에는 차량의 현재 주차면을 저장합니다.
 -- NEEDS_CHECK 예시는 차량이 식별되었지만 주차면이 확인되지 않은 경우입니다.
 
+
+
 SET NAMES utf8mb4;
 START TRANSACTION;
 
