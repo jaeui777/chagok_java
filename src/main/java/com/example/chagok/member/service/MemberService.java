@@ -1,5 +1,8 @@
 package com.example.chagok.member.service;
 
+import java.util.List;
+
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -62,6 +65,14 @@ public class MemberService {
     public MemberDto getMember(LoginUser loginUser, Long memberId) {
         accessChecker.checkOwner(loginUser, memberId);
         return MemberDto.entityToDto(findMember(memberId));
+    }
+
+    // 회원 목록 조회 (관리자 전용, 회원 번호 순)
+    public List<MemberDto> getMemberAll(LoginUser loginUser) {
+        accessChecker.findAdmin(loginUser); // 관리자가 아니면 403, 삭제된 관리자면 401
+        return memberRepository.findAll(Sort.by("memberId")).stream()
+                .map(MemberDto::entityToDto)
+                .toList();
     }
 
     // 27. 회원정보 수정 (보낸 값만 수정, 비밀번호는 암호화해서 저장)

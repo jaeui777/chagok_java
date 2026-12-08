@@ -1,5 +1,7 @@
 package com.example.chagok.member.controller;
 
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -40,6 +42,12 @@ public class MemberController {
         return memberService.getMember(loginUser, memberId);
     }
 
+    // 회원 목록 조회 (관리자 전용)
+    @GetMapping("/get_memberAll")
+    public List<MemberDto> getMemberAll(@AuthenticationPrincipal LoginUser loginUser) {
+        return memberService.getMemberAll(loginUser);
+    }
+    
     // 27. 회원정보 수정 (본인)
     @PatchMapping("/patch_member")
     public MemberDto patchMember(@AuthenticationPrincipal LoginUser loginUser,
