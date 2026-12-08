@@ -59,7 +59,8 @@ public class ZoneService {
         }
 
         ZoneEntity zone = findZone(zoneId);
-
+        accessChecker.checkAdminBranch(loginUser, zone.getFloor().getBranch().getBranchId());
+        
         // [수정] zoneName이 전달된 경우에만 이름 유효성, 중복 검사 후 변경
         if (zoneName != null) {
             String name = validateName(zoneName);

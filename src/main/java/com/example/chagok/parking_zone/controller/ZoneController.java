@@ -34,12 +34,9 @@ public class ZoneController {
 
     // [수정] 구역 이름과 설명을 수정합니다. (전달된 값만 선택 수정)
     @PatchMapping("/patch_zone")
-    public ZoneDto patchZone(@RequestParam("zoneId") Long zoneId, @RequestBody UpdateRequest request) {
+    public ZoneDto patchZone(@AuthenticationPrincipal LoginUser loginUser, @RequestParam("zoneId") Long zoneId, @RequestBody UpdateRequest request) {
         // [수정] request.description() 파라미터 추가 전달
-        return zoneService.updateZone(zoneId, request.zoneName(), request.description());
-        
-    // public ZoneDto patchZone(@AuthenticationPrincipal LoginUser loginUser, @RequestParam("zoneId") Long zoneId, @RequestBody UpdateRequest request) {
-    //     return zoneService.updateZone(loginUser, zoneId, request.zoneName());
+        return zoneService.updateZone(loginUser, zoneId, request.zoneName(), request.description());
     }
 
     // 구역 사용을 중지하거나 재개합니다.
