@@ -8,7 +8,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 
+import com.example.chagok.config.jwt.LoginUser;
 import com.example.chagok.Parking_record.model.dto.ParkingRecordDto;
 import com.example.chagok.Parking_record.service.ParkingRecordService;
 
@@ -28,9 +30,10 @@ public class ParkingRecordController {
     }
 
     // 31. 주차기록 조회
+    // 관리자는 자신이 소속된 지점만, 회원은 자기에게 등록된 차량의 기록만 (임시)
     @GetMapping("/get_record")
-    public ParkingRecordDto getRecord(@RequestParam("recordId") Long recordId) {
-        return parkingRecordService.getRecord(recordId);
+    public ParkingRecordDto getRecord(@AuthenticationPrincipal LoginUser loginUser, @RequestParam("recordId") Long recordId) {
+        return parkingRecordService.getRecord(loginUser, recordId);
     }
 
     // 32. 주차기록의 주차 상태 업데이트

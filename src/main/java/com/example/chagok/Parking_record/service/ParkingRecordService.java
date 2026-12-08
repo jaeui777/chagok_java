@@ -17,6 +17,9 @@ import com.example.chagok.parking_seat.model.entity.SeatEntity;
 import com.example.chagok.parking_seat.repository.SeatRepository;
 import com.example.chagok.vehicle.model.entity.VehicleEntity;
 import com.example.chagok.vehicle.repository.VehicleRepository;
+import com.example.chagok.auth.service.AccessChecker;
+import com.example.chagok.config.jwt.LoginUser;
+import com.example.chagok.register.repository.RegisterRepository;
 
 import lombok.RequiredArgsConstructor;
 
@@ -30,6 +33,8 @@ public class ParkingRecordService {
     private final BranchRepository branchRepository;
     private final SeatRepository seatRepository;
     private final VehicleRepository vehicleRepository;
+    private final AccessChecker accessChecker;
+    private final RegisterRepository registerRepository;
 
     // 30. 주차기록 추가 (입차)
     @Transactional
@@ -49,8 +54,12 @@ public class ParkingRecordService {
     }
 
     // 31. 주차기록 조회
-    public ParkingRecordDto getRecord(Long recordId) {
-        return ParkingRecordDto.entityToDto(findRecord(recordId));
+    // 관리자일 경우 자기 지점에 대한 기록만 조회
+    // 회원일 경우 자기에게 등록된 차량의 기록만 조회
+    public ParkingRecordDto getRecord(LoginUser loginUser, Long recordId) {
+        ParkingRecordEntity record = findRecord(recordId);
+        checkRecordAccess(loginUser, record);
+        return ParkingRecordDto.entityToDto(record);
     }
 
     // 32. 주차기록의 주차 상태 업데이트 (status 필수, seatId·exitTime은 보낸 경우만 반영)
@@ -78,6 +87,25 @@ public class ParkingRecordService {
         }
         return parkingRecordRepository.findById(recordId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "주차기록을 찾을 수 없습니다."));
+    }
+
+    // 주차기록 조회 권한 확인
+    private void checkRecordAccess(LoginUser loginUser, ParkingRecordEntity record) {
+        accessChecker.requireLogin(loginUser);
+
+        // 관리자: 기록의 지점 = 내 지점 (삭제된 관리자면 401, 다른 지점이면 403)
+        if (loginUser.isAdmin()) {
+            accessChecker.checkAdminBranch(loginUser, record.getBranch().getBranchId());
+            return;
+        }
+
+        // 회원: 기록의 차량이 나에게 등록된 차량인지
+        // TODO: parking_record 에 member_id 가 추가되면 "기록에 저장된 회원 = 나" 로 바꾸기
+        Long vehicleId = record.getVehicle().getVehicleId();
+        if (!loginUser.isMember()
+                || !registerRepository.existsByMember_MemberIdAndVehicle_VehicleId(loginUser.id(), vehicleId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "본인 차량의 주차기록만 조회할 수 있습니다.");
+        }
     }
 
     private BranchEntity findBranch(Long branchId) {
