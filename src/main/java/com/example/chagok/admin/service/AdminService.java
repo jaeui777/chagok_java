@@ -4,6 +4,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.example.chagok.admin.model.dto.AdminDto;
@@ -89,4 +91,20 @@ public class AdminService {
     private boolean isBlank(String value) {
         return value == null || value.isBlank();
     }
+
+
+    ///////////////////// ======================================================/////////////////////////////////////////////////
+
+    @GetMapping("/wook")
+    public int wook(int number){
+        wook(number);
+        return 4;
+    }
+
+
+
+
+    ///////////////////// ======================================================/////////////////////////////////////////////////
+
+
 }

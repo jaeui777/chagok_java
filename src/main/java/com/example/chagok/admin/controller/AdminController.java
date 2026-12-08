@@ -46,4 +46,5 @@ public class AdminController {
         adminService.deleteAdmin(adminId);
         return ResponseEntity.noContent().build();
     }
+
 }
