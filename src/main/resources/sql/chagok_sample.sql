@@ -7,8 +7,15 @@
 -- Vehicle.seat_id에는 차량의 현재 주차면을 저장합니다.
 -- NEEDS_CHECK 예시는 차량이 식별되었지만 주차면이 확인되지 않은 경우입니다.
 
+<<<<<<< HEAD:src/main/resources/sql/chagok_sample.sql
 SET client_encoding = 'UTF8';
 BEGIN;
+=======
+
+
+SET NAMES utf8mb4;
+START TRANSACTION;
+>>>>>>> origin/wook:src/main/resources/sql/chagoksql_sample.sql
 
 -- Branch (3 rows)
 INSERT INTO branch (branch_id, branch_code, name, address, open_time, close_time, status, updated_at) VALUES

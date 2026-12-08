@@ -17,7 +17,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
-// 구역 정보 검증과 등록·조회·수정 로직을 처리합니다.
+// 구역 정보 검증과 등록, 조회, 수정 로직을 처리합니다.
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -50,17 +50,34 @@ public class ZoneService {
                 .toList();
     }
 
-    // 같은 층의 이름 중복을 확인한 뒤 구역명을 변경합니다.
+    // [수정] 요청에 포함된 구역명과 설명을 각각 검증해 선택적으로 변경합니다.
     @Transactional
-    public ZoneDto updateZone(LoginUser loginUser, Long zoneId, String zoneName) {
-        ZoneEntity zone = findZone(zoneId);
-        accessChecker.checkAdminBranch(loginUser, zone.getFloor().getBranch().getBranchId());
-        String name = validateName(zoneName);
-        if (!name.equals(zone.getZoneName())
-                && zoneRepository.existsByFloor_FloorIdAndZoneName(zone.getFloor().getFloorId(), name)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "해당 층에 같은 구역명이 있습니다.");
+    public ZoneDto updateZone(LoginUser loginUser, Long zoneId, String zoneName, String description) {
+        // [수정] 수정할 값이 둘 다 없는 경우 400 예외 반환
+        if (zoneName == null && description == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "수정할 구역명 또는 설명이 필요합니다.");
         }
-        zone.changeName(name);
+
+        ZoneEntity zone = findZone(zoneId);
+
+        // [수정] zoneName이 전달된 경우에만 이름 유효성, 중복 검사 후 변경
+        if (zoneName != null) {
+            String name = validateName(zoneName);
+            if (!name.equals(zone.getZoneName())
+                    && zoneRepository.existsByFloor_FloorIdAndZoneName(zone.getFloor().getFloorId(), name)) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "해당 층에 같은 구역명이 있습니다.");
+            }
+            zone.changeName(name);
+        }
+
+        // [수정] description이 전달된 경우에만 길이(100자 이하) 검사 후 변경
+        if (description != null) {
+            if (description.length() > 100) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "구역 설명은 100자 이하여야 합니다.");
+            }
+            zone.changeDescription(description);
+        }
+
         return saveZone(zone);
     }
 
