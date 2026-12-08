@@ -150,6 +150,8 @@ public class SecurityConfig {
                                 "/patch_seats",
                                 "/active_seats",
 
+                                "/api/plate/entry",
+                                "/api/plate/exit",
                                 "/post_record",
                                 "/patch_record")
                         .hasRole("ADMIN")   // 관리자 권한
