@@ -170,17 +170,25 @@ public class SecurityConfig {
         return http.build();
     }
 
-    // React 개발 서버에서 보내는 요청을 허용합니다.
+    // 설정된 웹 주소와, 로컬 개발 옵션이 켜져 있으면 localhost의 임의 포트를 허용합니다.
     @Bean
     public CorsConfigurationSource corsConfigurationSource(
-            @Value(
-                "${app.cors.allowed-origin:http://localhost:5173}")
-            String allowedOrigin) {
+            @Value("${app.cors.allowed-origin:http://localhost:5173}")
+            String allowedOrigin,
+            @Value("${app.cors.allow-localhost:false}")
+            boolean allowLocalhost) {
 
         CorsConfiguration configuration = new CorsConfiguration();
 
         configuration.setAllowedOrigins(
                 List.of(allowedOrigin));
+
+        if (allowLocalhost) {
+            configuration.setAllowedOriginPatterns(
+                    List.of(
+                            "http://localhost:[*]",
+                            "http://127.0.0.1:[*]"));
+        }
 
         configuration.setAllowedMethods(
                 List.of(
