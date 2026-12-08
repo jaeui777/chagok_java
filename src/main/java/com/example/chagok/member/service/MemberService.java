@@ -1,5 +1,6 @@
 package com.example.chagok.member.service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.data.domain.Sort;
@@ -9,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.example.chagok.register.repository.RegisterRepository;
 import com.example.chagok.auth.service.AccessChecker;
 import com.example.chagok.config.jwt.LoginUser;
 import com.example.chagok.member.model.dto.MemberDto;
@@ -31,6 +33,7 @@ public class MemberService {
     private final MemberRepository memberRepository;
     private final PasswordEncoder passwordEncoder;
     private final AccessChecker accessChecker;
+    private final RegisterRepository registerRepository;
 
     // 25. 회원 추가(회원가입)
     @Transactional
@@ -148,6 +151,19 @@ public class MemberService {
         member.setStatus(MemberStatus.WITHDRAWN); // 이미 탈퇴 상태여도 그대로 WITHDRAWN 유지
     }
 
+    // 탈퇴 회원 실제 삭제 (스케줄러에서 호출)
+    // 탈퇴(WITHDRAWN) 후 updated_at이 cutoff보다 이전인 회원 → 차량 등록(register) 먼저 삭제 → 회원 삭제
+    // 주차기록은 회원이 아니라 차량을 가리키므로 그대로 남음
+    @Transactional
+    public int deleteWithdrawnMembers(LocalDateTime cutoff) {
+        List<MemberEntity> targets = memberRepository.findAllByStatusAndUpdatedAtBefore(MemberStatus.WITHDRAWN, cutoff);
+        for (MemberEntity member : targets) {
+            registerRepository.deleteAll(registerRepository.findAllByMember_MemberId(member.getMemberId()));
+        }
+        memberRepository.deleteAll(targets);
+        return targets.size();
+    }
+    
     // 회원을 찾고, 없으면 404
     private MemberEntity findMember(Long memberId) {
         if (memberId == null) {
