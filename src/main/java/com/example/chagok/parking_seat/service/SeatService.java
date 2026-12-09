@@ -16,6 +16,8 @@ import com.example.chagok.parking_seat.model.entity.SeatType;
 import com.example.chagok.parking_seat.repository.SeatRepository;
 import com.example.chagok.parking_zone.model.entity.ZoneEntity;
 import com.example.chagok.parking_zone.repository.ZoneRepository;
+import com.example.chagok.parking_zone.repository.dto.ZoneDto;
+
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
 import lombok.RequiredArgsConstructor;
