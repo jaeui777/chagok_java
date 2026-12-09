@@ -32,10 +32,11 @@ public class ZoneController {
         return zoneService.getZones(floorId);
     }
 
-    // 구역 이름을 수정합니다.
+    // [수정] 구역 이름과 설명을 수정합니다. (전달된 값만 선택 수정)
     @PatchMapping("/patch_zone")
     public ZoneDto patchZone(@AuthenticationPrincipal LoginUser loginUser, @RequestParam("zoneId") Long zoneId, @RequestBody UpdateRequest request) {
-        return zoneService.updateZone(loginUser, zoneId, request.zoneName());
+        // [수정] request.description() 파라미터 추가 전달
+        return zoneService.updateZone(loginUser, zoneId, request.zoneName(), request.description());
     }
 
     // 구역 사용을 중지하거나 재개합니다.
@@ -48,8 +49,8 @@ public class ZoneController {
     public record CreateRequest(Long floorId, String zoneName, String description) {
     }
 
-    // 수정할 구역 이름을 전달합니다.
-    public record UpdateRequest(String zoneName) {
+    // [수정] 수정할 구역 이름과 설명을 전달합니다. (description 필드 추가)
+    public record UpdateRequest(String zoneName, String description) {
     }
 
     // 사용 여부를 true 또는 false로 전달합니다.

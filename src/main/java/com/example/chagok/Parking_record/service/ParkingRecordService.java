@@ -1,6 +1,11 @@
 package com.example.chagok.Parking_record.service;
 
 import java.time.LocalDateTime;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+
+import com.example.chagok.register.model.entity.RegisterEntity;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -17,6 +22,9 @@ import com.example.chagok.parking_seat.model.entity.SeatEntity;
 import com.example.chagok.parking_seat.repository.SeatRepository;
 import com.example.chagok.vehicle.model.entity.VehicleEntity;
 import com.example.chagok.vehicle.repository.VehicleRepository;
+import com.example.chagok.auth.service.AccessChecker;
+import com.example.chagok.config.jwt.LoginUser;
+import com.example.chagok.register.repository.RegisterRepository;
 
 import lombok.RequiredArgsConstructor;
 
@@ -30,6 +38,8 @@ public class ParkingRecordService {
     private final BranchRepository branchRepository;
     private final SeatRepository seatRepository;
     private final VehicleRepository vehicleRepository;
+    private final AccessChecker accessChecker;
+    private final RegisterRepository registerRepository;
 
     // 30. 주차기록 추가 (입차)
     @Transactional
@@ -49,10 +59,53 @@ public class ParkingRecordService {
     }
 
     // 31. 주차기록 조회
-    public ParkingRecordDto getRecord(Long recordId) {
-        return ParkingRecordDto.entityToDto(findRecord(recordId));
+    // 관리자일 경우 자기 지점에 대한 기록만 조회
+    // 회원일 경우 자기에게 등록된 차량의 기록만 조회
+    public ParkingRecordDto getRecord(LoginUser loginUser, Long recordId) {
+        ParkingRecordEntity record = findRecord(recordId);
+        checkRecordAccess(loginUser, record);
+        return ParkingRecordDto.entityToDto(record);
     }
 
+    // 주차기록 목록 조회 (입차 시각 기준 기간, 최근 입차 순)
+    // 관리자: 자기 지점 기록 전체 / 회원: 자기에게 등록된 차량의 기록 (get_record와 같은 기준)
+    public List<ParkingRecordDto> getRecordAll(LoginUser loginUser, LocalDate from, LocalDate to, RecordStatus status) {
+        accessChecker.requireLogin(loginUser);
+
+        // 기간 기본값: 오늘 포함 최근 7일
+        LocalDate end = (to == null) ? LocalDate.now() : to;
+        LocalDate start = (from == null) ? end.minusDays(6) : from;
+        if (start.isAfter(end)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "from은 to보다 늦을 수 없습니다.");
+        }
+        if (ChronoUnit.DAYS.between(start, end) >= 31) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "조회 기간은 최대 31일입니다.");
+        }
+        // start 00:00 이상 ~ (end 다음 날) 00:00 미만 → end 날짜 하루 전체 포함
+        LocalDateTime startTime = start.atStartOfDay();
+        LocalDateTime endTime = end.plusDays(1).atStartOfDay();
+
+        List<ParkingRecordEntity> records;
+        if (loginUser.isAdmin()) {
+            // 관리자의 현재 지점을 DB에서 조회 (삭제된 관리자면 401)
+            Long branchId = accessChecker.findAdmin(loginUser).getBranch().getBranchId();
+            records = parkingRecordRepository.findBranchRecords(branchId, startTime, endTime, status);
+        } else if (loginUser.isMember()) {
+            // TODO: parking_record 에 member_id 가 추가되면 "기록에 저장된 회원 = 나" 로 바꾸기
+            List<Long> vehicleIds = registerRepository.findAllByMember_MemberId(loginUser.id()).stream()
+                    .map(RegisterEntity::getVehicle)
+                    .map(VehicleEntity::getVehicleId)
+                    .toList();
+            if (vehicleIds.isEmpty()) {
+                return List.of(); // 등록한 차량이 없으면 빈 목록
+            }
+            records = parkingRecordRepository.findVehicleRecords(vehicleIds, startTime, endTime, status);
+        } else {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "권한이 없습니다.");
+        }
+        return records.stream().map(ParkingRecordDto::entityToDto).toList();
+    }
+    
     // 32. 주차기록의 주차 상태 업데이트 (status 필수, seatId·exitTime은 보낸 경우만 반영)
     @Transactional
     public ParkingRecordDto updateStatus(Long recordId, ParkingRecordDto dto) {
@@ -78,6 +131,25 @@ public class ParkingRecordService {
         }
         return parkingRecordRepository.findById(recordId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "주차기록을 찾을 수 없습니다."));
+    }
+
+    // 주차기록 조회 권한 확인
+    private void checkRecordAccess(LoginUser loginUser, ParkingRecordEntity record) {
+        accessChecker.requireLogin(loginUser);
+
+        // 관리자: 기록의 지점 = 내 지점 (삭제된 관리자면 401, 다른 지점이면 403)
+        if (loginUser.isAdmin()) {
+            accessChecker.checkAdminBranch(loginUser, record.getBranch().getBranchId());
+            return;
+        }
+
+        // 회원: 기록의 차량이 나에게 등록된 차량인지
+        // TODO: parking_record 에 member_id 가 추가되면 "기록에 저장된 회원 = 나" 로 바꾸기
+        Long vehicleId = record.getVehicle().getVehicleId();
+        if (!loginUser.isMember()
+                || !registerRepository.existsByMember_MemberIdAndVehicle_VehicleId(loginUser.id(), vehicleId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "본인 차량의 주차기록만 조회할 수 있습니다.");
+        }
     }
 
     private BranchEntity findBranch(Long branchId) {

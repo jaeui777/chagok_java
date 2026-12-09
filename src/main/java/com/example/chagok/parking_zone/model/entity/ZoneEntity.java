@@ -46,4 +46,9 @@ public class ZoneEntity extends BaseTime {
     public void changeActive(boolean active) {
         this.active = active;
     }
+
+    // [수정] 구역 설명을 변경하기 위한 메서드 추가
+    public void changeDescription(String description) {
+        this.description = description;
+    }
 }

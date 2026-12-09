@@ -1,5 +1,12 @@
 package com.example.chagok.Parking_record.controller;
 
+import java.time.LocalDate;
+import java.util.List;
+
+import org.springframework.format.annotation.DateTimeFormat;
+
+import com.example.chagok.Parking_record.model.entity.RecordStatus;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -10,7 +17,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 
+import com.example.chagok.config.jwt.LoginUser;
 import com.example.chagok.Parking_record.model.dto.ParkingRecordDto;
 import com.example.chagok.Parking_record.service.ParkingRecordService;
 import com.example.chagok.Parking_record.service.ParkingRecordVideoService;
@@ -44,11 +53,23 @@ public class ParkingRecordController {
     }
 
     // 31. 주차기록 조회
+    // 관리자는 자신이 소속된 지점만, 회원은 자기에게 등록된 차량의 기록만 (임시)
     @GetMapping("/get_record")
-    public ParkingRecordDto getRecord(@RequestParam("recordId") Long recordId) {
-        return parkingRecordService.getRecord(recordId);
+    public ParkingRecordDto getRecord(@AuthenticationPrincipal LoginUser loginUser, @RequestParam("recordId") Long recordId) {
+        return parkingRecordService.getRecord(loginUser, recordId);
     }
 
+    // 주차기록 목록 조회 (관리자: 자기 지점 / 회원: 본인 차량)
+    // 예: /get_recordAll?from=2026-11-20&to=2026-11-30&status=EXITED (모두 선택, 기본 최근
+    // 7일)
+    @GetMapping("/get_recordAll")
+    public List<ParkingRecordDto> getRecordAll(@AuthenticationPrincipal LoginUser loginUser,
+            @RequestParam(value = "from", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(value = "to", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+            @RequestParam(value = "status", required = false) RecordStatus status) {
+        return parkingRecordService.getRecordAll(loginUser, from, to, status);
+    }
+    
     // 32. 주차기록의 주차 상태 업데이트
     @PatchMapping("/patch_record")
     public ParkingRecordDto patchRecord(@RequestParam("recordId") Long recordId, @RequestBody ParkingRecordDto dto) {
