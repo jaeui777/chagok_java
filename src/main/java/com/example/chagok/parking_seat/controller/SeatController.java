@@ -1,8 +1,6 @@
 package com.example.chagok.parking_seat.controller;
 
-import com.example.chagok.parking_seat.dto.RecognizedSeatSaveResult;
-import com.example.chagok.parking_seat.dto.SeatDto;
-import com.example.chagok.parking_seat.entity.SeatType;
+import com.example.chagok.parking_seat.model.dto.RecognizedSeatSaveResult;
 import com.example.chagok.parking_seat.model.dto.SeatDto;
 import com.example.chagok.parking_seat.model.entity.SeatType;
 import com.example.chagok.parking_seat.service.SeatService;
