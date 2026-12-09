@@ -1,5 +1,8 @@
 package com.example.chagok.parking_seat.controller;
 
+import com.example.chagok.parking_seat.dto.RecognizedSeatSaveResult;
+import com.example.chagok.parking_seat.dto.SeatDto;
+import com.example.chagok.parking_seat.entity.SeatType;
 import com.example.chagok.parking_seat.model.dto.SeatDto;
 import com.example.chagok.parking_seat.model.entity.SeatType;
 import com.example.chagok.parking_seat.service.SeatService;
@@ -33,6 +36,24 @@ public class SeatController {
         return seatService.getSeats(zoneId);
     }
 
+    // 주차면 저장 버튼에서 보낸 인식 번호 목록을 받아 한 구역 단위로 일괄 등록합니다.
+    // 서비스가 확정한 층·구역과 저장 후 구역의 주차면 목록을 반환합니다.
+    @PostMapping("/parking/seats/recognized")
+    public RecognizedSeatSaveResult saveRecognizedSeats(@RequestBody RecognizedSeatsRequest request) {
+        return seatService.saveRecognizedSeats(
+                request.branchId(), request.floorName(), request.floorOrder(), request.zoneName(), request.seatNos());
+    }
+
+    // 저장된 주차면 버튼은 지점·층 이름·구역명으로 해당 구역의 DB 목록을 조회합니다.
+    // 화면이 층 ID와 구역 ID를 아직 불러오지 않았어도 선택한 위치로 조회할 수 있습니다.
+    @GetMapping("/parking/seats/recognized")
+    public List<SeatDto> getStoredZoneSeats(
+            @RequestParam("branchId") Long branchId,
+            @RequestParam("floorName") String floorName,
+            @RequestParam("zoneName") String zoneName) {
+        return seatService.getStoredZoneSeats(branchId, floorName, zoneName);
+    }
+
     // 주차면 번호와 유형을 수정합니다.
     @PatchMapping("/patch_seats")
     public SeatDto patchSeat(@AuthenticationPrincipal LoginUser loginUser, @RequestParam("seatId") Long seatId, @RequestBody UpdateRequest request) {
@@ -53,6 +74,19 @@ public class SeatController {
 
     // 주차면 등록 요청 데이터입니다.
     public record CreateRequest(Long zoneId, String seatNo, SeatType seatType) {
+    }
+
+    /**
+     * 사진 인식이 끝난 뒤 사용자가 저장을 누르면 전달하는 요청입니다.
+     *
+     * @param branchId 층을 조회하거나 등록할 지점 ID
+     * @param floorName 화면에서 선택한 층 이름
+     * @param floorOrder 새 층을 등록할 때 적용할 정렬 순서. 예를 들어 B1은 -1입니다.
+     * @param zoneName 화면에서 선택한 구역명
+     * @param seatNos 해당 구역에서 인식된 주차면 번호 목록
+     */
+    public record RecognizedSeatsRequest(
+            Long branchId, String floorName, Integer floorOrder, String zoneName, List<String> seatNos) {
     }
 
     // 주차면 수정 요청 데이터입니다.
