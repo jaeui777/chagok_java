@@ -3,7 +3,9 @@ package com.example.chagok.register.controller;
 import com.example.chagok.vehicle.model.dto.VehicleDto;
 
 import com.example.chagok.config.jwt.LoginUser;
+import com.example.chagok.register.model.dto.RegisterApprovalDto;
 import com.example.chagok.register.model.dto.RegisterDto;
+import com.example.chagok.register.model.entity.RegisterStatus;
 import com.example.chagok.register.service.RegisterService;
 
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -35,7 +37,31 @@ public class RegisterController {
         return ResponseEntity.status(HttpStatus.CREATED).body(register);
     }
 
+    // 관리자: 차량 등록 신청 목록 (?status=PENDING / APPROVED / REJECTED, 없으면 전체)
+    @GetMapping("/get_registerAll")
+    public List<RegisterApprovalDto> getRegisterAll(@AuthenticationPrincipal LoginUser loginUser,
+            @RequestParam(value = "status", required = false) RegisterStatus status) {
+        return registerService.getRegisterAll(loginUser, status);
+    }
+
+    // 관리자: 승인 대기 개수 (사이드바 배지)
+    @GetMapping("/get_registerPendingCount")
+    public long getRegisterPendingCount(@AuthenticationPrincipal LoginUser loginUser) {
+        return registerService.countPending(loginUser);
+    }
+
+    // 관리자: 승인·반려 (반려는 rejectReason 필수)
+    @PatchMapping("/patch_registerStatus")
+    public RegisterApprovalDto patchRegisterStatus(@AuthenticationPrincipal LoginUser loginUser,
+            @RequestParam("registerId") Long registerId, @RequestBody StatusRequest request) {
+        return registerService.changeStatus(loginUser, registerId, request.status(), request.rejectReason());
+    }
+
     // 연결할 회원 ID와 차량 ID를 전달합니다.
     public record CreateRequest(Long memberId, Long vehicleId) {
+    }
+
+    // 승인·반려 요청 본문
+    public record StatusRequest(RegisterStatus status, String rejectReason) {
     }
 }

@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
 
 import com.example.chagok.register.model.entity.RegisterEntity;
+import com.example.chagok.register.model.entity.RegisterStatus;
 
 
 
@@ -21,6 +22,7 @@ public class RegisterDto {
     private Long vehicleId;
     private Long memberId;
     private LocalDateTime registeredAt;
+    private RegisterStatus status;
 
     public static RegisterDto from(RegisterEntity register) {
         return RegisterDto.builder()
@@ -28,6 +30,7 @@ public class RegisterDto {
                 .vehicleId(register.getVehicle().getVehicleId())
                 .memberId(register.getMember().getMemberId())
                 .registeredAt(register.getRegisteredAt())
+                .status(register.getStatus())
                 .build();
     }
 }

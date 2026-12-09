@@ -7,8 +7,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
-import org.springframework.http.client.MultipartBodyBuilder;
 import org.springframework.stereotype.Service;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
@@ -39,14 +40,14 @@ public class ParkingRecordVideoService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "영상 파일이 비어 있습니다.");
         }
 
-        var multipart = new MultipartBodyBuilder();
-        multipart.part("file", file.getResource());
+        MultiValueMap<String, Object> multipart = new LinkedMultiValueMap<>();
+        multipart.add("file", file.getResource());
 
         try {
             JsonNode recognition = plateApi.post()
                     .uri("/plate/video")
                     .contentType(MediaType.MULTIPART_FORM_DATA)
-                    .body(multipart.build())
+                    .body(multipart)
                     .retrieve()
                     .body(JsonNode.class);
             if (recognition == null || !recognition.path("차량목록").isArray()) {

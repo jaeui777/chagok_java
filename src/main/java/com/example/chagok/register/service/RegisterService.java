@@ -1,10 +1,13 @@
 package com.example.chagok.register.service;
 
+import com.example.chagok.admin.model.entity.AdminEntity;
 import com.example.chagok.auth.service.AccessChecker;
 import com.example.chagok.config.jwt.LoginUser;
 import com.example.chagok.member.model.entity.MemberEntity;
+import com.example.chagok.register.model.dto.RegisterApprovalDto;
 import com.example.chagok.register.model.dto.RegisterDto;
 import com.example.chagok.register.model.entity.RegisterEntity;
+import com.example.chagok.register.model.entity.RegisterStatus;
 import com.example.chagok.register.repository.RegisterRepository;
 import com.example.chagok.vehicle.model.dto.VehicleDto;
 import com.example.chagok.vehicle.model.entity.VehicleEntity;
@@ -63,6 +66,46 @@ public class RegisterService {
         } catch (DataIntegrityViolationException exception) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "차량 등록 중복 또는 회원·차량 정보를 확인해 주세요.", exception);
         }
+    }
+
+    // 관리자: 차량 등록 신청 목록 (status가 없으면 전체)
+    public List<RegisterApprovalDto> getRegisterAll(LoginUser loginUser, RegisterStatus status) {
+        accessChecker.findAdmin(loginUser);
+        List<RegisterEntity> registers = (status == null)
+                ? registerRepository.findAllByOrderByRegisteredAtDesc()
+                : registerRepository.findAllByStatusOrderByRegisteredAtDesc(status);
+        return registers.stream().map(RegisterApprovalDto::from).toList();
+    }
+
+    // 관리자: 승인 대기 개수
+    public long countPending(LoginUser loginUser) {
+        accessChecker.findAdmin(loginUser);
+        return registerRepository.countByStatus(RegisterStatus.PENDING);
+    }
+
+    // 관리자: 승인 대기 중인 신청을 승인 또는 반려합니다.
+    @Transactional
+    public RegisterApprovalDto changeStatus(LoginUser loginUser, Long registerId, RegisterStatus status, String rejectReason) {
+        AdminEntity admin = accessChecker.findAdmin(loginUser);
+        if (registerId == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "registerId가 필요합니다.");
+        }
+        RegisterEntity register = registerRepository.findById(registerId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "등록 신청을 찾을 수 없습니다."));
+        if (register.getStatus() != RegisterStatus.PENDING) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "이미 처리된 신청입니다.");
+        }
+        if (status == RegisterStatus.APPROVED) {
+            register.approve(admin.getAdminId());
+        } else if (status == RegisterStatus.REJECTED) {
+            if (rejectReason == null || rejectReason.isBlank()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "반려 사유를 입력해 주세요.");
+            }
+            register.reject(admin.getAdminId(), rejectReason.trim());
+        } else {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "status는 APPROVED 또는 REJECTED만 가능합니다.");
+        }
+        return RegisterApprovalDto.from(register);
     }
 
     // 회원 ID의 입력 여부와 회원 존재 여부를 확인합니다.

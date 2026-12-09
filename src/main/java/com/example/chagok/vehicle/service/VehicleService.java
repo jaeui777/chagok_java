@@ -4,6 +4,7 @@ import com.example.chagok.auth.service.AccessChecker;
 import com.example.chagok.config.jwt.LoginUser;
 import com.example.chagok.member.model.entity.MemberEntity;
 import com.example.chagok.register.model.entity.RegisterEntity;
+import com.example.chagok.register.model.entity.RegisterStatus;
 import com.example.chagok.register.repository.RegisterRepository;
 import com.example.chagok.vehicle.model.dto.VehicleDto;
 import com.example.chagok.vehicle.model.entity.VehicleEntity;
@@ -52,7 +53,8 @@ public class VehicleService {
         VehicleDto result = saveVehicle(vehicle);
         if (member != null) {
             try {
-                registerRepository.saveAndFlush(new RegisterEntity(member, vehicle));
+                // 회원이 직접 등록한 차량은 관리자 승인 대기로 저장
+                registerRepository.saveAndFlush(new RegisterEntity(member, vehicle, RegisterStatus.PENDING));
             } catch (DataIntegrityViolationException exception) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "차량의 회원 등록 관계를 저장할 수 없습니다.", exception);
             }
