@@ -1,6 +1,11 @@
 package com.example.chagok.Parking_record.service;
 
 import java.time.LocalDateTime;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+
+import com.example.chagok.register.model.entity.RegisterEntity;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -62,6 +67,45 @@ public class ParkingRecordService {
         return ParkingRecordDto.entityToDto(record);
     }
 
+    // 주차기록 목록 조회 (입차 시각 기준 기간, 최근 입차 순)
+    // 관리자: 자기 지점 기록 전체 / 회원: 자기에게 등록된 차량의 기록 (get_record와 같은 기준)
+    public List<ParkingRecordDto> getRecordAll(LoginUser loginUser, LocalDate from, LocalDate to, RecordStatus status) {
+        accessChecker.requireLogin(loginUser);
+
+        // 기간 기본값: 오늘 포함 최근 7일
+        LocalDate end = (to == null) ? LocalDate.now() : to;
+        LocalDate start = (from == null) ? end.minusDays(6) : from;
+        if (start.isAfter(end)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "from은 to보다 늦을 수 없습니다.");
+        }
+        if (ChronoUnit.DAYS.between(start, end) >= 31) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "조회 기간은 최대 31일입니다.");
+        }
+        // start 00:00 이상 ~ (end 다음 날) 00:00 미만 → end 날짜 하루 전체 포함
+        LocalDateTime startTime = start.atStartOfDay();
+        LocalDateTime endTime = end.plusDays(1).atStartOfDay();
+
+        List<ParkingRecordEntity> records;
+        if (loginUser.isAdmin()) {
+            // 관리자의 현재 지점을 DB에서 조회 (삭제된 관리자면 401)
+            Long branchId = accessChecker.findAdmin(loginUser).getBranch().getBranchId();
+            records = parkingRecordRepository.findBranchRecords(branchId, startTime, endTime, status);
+        } else if (loginUser.isMember()) {
+            // TODO: parking_record 에 member_id 가 추가되면 "기록에 저장된 회원 = 나" 로 바꾸기
+            List<Long> vehicleIds = registerRepository.findAllByMember_MemberId(loginUser.id()).stream()
+                    .map(RegisterEntity::getVehicle)
+                    .map(VehicleEntity::getVehicleId)
+                    .toList();
+            if (vehicleIds.isEmpty()) {
+                return List.of(); // 등록한 차량이 없으면 빈 목록
+            }
+            records = parkingRecordRepository.findVehicleRecords(vehicleIds, startTime, endTime, status);
+        } else {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "권한이 없습니다.");
+        }
+        return records.stream().map(ParkingRecordDto::entityToDto).toList();
+    }
+    
     // 32. 주차기록의 주차 상태 업데이트 (status 필수, seatId·exitTime은 보낸 경우만 반영)
     @Transactional
     public ParkingRecordDto updateStatus(Long recordId, ParkingRecordDto dto) {

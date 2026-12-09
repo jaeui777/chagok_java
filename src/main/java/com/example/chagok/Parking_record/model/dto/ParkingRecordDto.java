@@ -30,6 +30,9 @@ public class ParkingRecordDto {
     private Long seatId;
     private Long vehicleId;
 
+    // 차량 번호판 (응답 전용: vehicle 테이블에서 가져와 채움, 요청으로 보내도 저장되지 않음)
+    private String plateNumber;
+
     // 입차, 출차
     private LocalDateTime entryTime;
     private LocalDateTime exitTime;
@@ -60,6 +63,7 @@ public class ParkingRecordDto {
                                     .branchId(entity.getBranch().getBranchId())
                                     .seatId(entity.getSeat() == null ? null : entity.getSeat().getSeatId())
                                     .vehicleId(entity.getVehicle().getVehicleId())
+                                    .plateNumber(entity.getVehicle().getPlateNumber())
                                     .entryTime(entity.getEntryTime())
                                     .exitTime(entity.getExitTime())
                                     .status(entity.getStatus())
