@@ -1,5 +1,7 @@
 package com.example.chagok.config;
 
+import jakarta.servlet.DispatcherType; // 요청 처리 종류 (REQUEST, ASYNC, ERROR)
+
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -111,6 +113,13 @@ public class SecurityConfig {
 
                 // 모든 주소경로별 접근 권한을 설정
                 .authorizeHttpRequests(auth -> auth
+
+                        // [SSE] 연결이 끝날 때 서버 내부에서 한 번 더 도는 처리(ASYNC)와 오류 처리(ERROR)는 허용
+                        // - 이때는 JwtFilter가 다시 안 돌아서 로그인 정보가 없음 → 막으면 AccessDenied 오류 로그
+                        // - 브라우저가 직접 보낼 수 없고, 이미 인증을 통과한 요청이라 안전
+                        // - 위에서부터 먼저 맞는 규칙이 적용되므로 맨 앞에 둠
+                        .dispatcherTypeMatchers(DispatcherType.ASYNC, DispatcherType.ERROR)
+                        .permitAll()
 
                         .requestMatchers(HttpMethod.OPTIONS, "/**")
                         .permitAll()
