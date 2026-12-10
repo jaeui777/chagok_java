@@ -44,6 +44,8 @@ public class ParkingRecordDto {
     private RecordStatus status;
 
     private LocalDateTime updatedAt;
+    // 응답 전용: 요청으로 보낸 시각은 저장하지 않습니다.
+    private LocalDateTime statusChangedAt;
 
     public ParkingRecordEntity dtoToEntity(BranchEntity branch, SeatEntity seat, VehicleEntity vehicle){
         return ParkingRecordEntity.builder()
@@ -68,6 +70,7 @@ public class ParkingRecordDto {
                                     .exitTime(entity.getExitTime())
                                     .status(entity.getStatus())
                                     .updatedAt(entity.getUpdatedAt())
+                                    .statusChangedAt(entity.getStatusChangedAt())
                                     .build();
     }
 }

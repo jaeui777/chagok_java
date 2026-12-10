@@ -13,6 +13,20 @@ import com.example.chagok.Parking_record.model.entity.RecordStatus;
 // JpaRepository<엔티티, PK 타입>
 public interface ParkingRecordRepository extends JpaRepository<ParkingRecordEntity, Long> {
 
+    // 날짜와 관계없이 현재 확인이 필요한 기록만 조회합니다. 주차면 없는 기록도 포함합니다.
+    @Query("""
+            select r from ParkingRecordEntity r
+            join fetch r.branch
+            join fetch r.vehicle
+            left join fetch r.seat s
+            left join fetch s.zone z
+            left join fetch z.floor
+            where r.branch.branchId = :branchId and r.status = :status
+            order by coalesce(r.statusChangedAt, r.updatedAt, r.entryTime) desc, r.recordId desc
+            """)
+    List<ParkingRecordEntity> findCurrentViolations(@Param("branchId") Long branchId,
+            @Param("status") RecordStatus status);
+
     // 관리자용: 한 지점의 기간 내 입차 기록 (status가 null이면 전체), 최근 입차 순
     // join fetch: 번호판을 같이 쓰므로 차량을 한 번에 가져옴 (기록마다 차량 조회가 따로 나가는 것 방지)
     @Query("""

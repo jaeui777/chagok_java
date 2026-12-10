@@ -153,6 +153,7 @@ public class SecurityConfig {
                                 "/api/plate/entry",
                                 "/api/plate/exit",
                                 "/post_record",
+                                "/get_violationRecords",
                                 "/patch_record")
                         .hasRole("ADMIN")   // 관리자 권한
                         .anyRequest().authenticated()) // 그 외 API

@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.example.chagok.Parking_record.model.dto.ParkingRecordDto;
+import com.example.chagok.Parking_record.model.dto.ViolationRecordDto;
 import com.example.chagok.Parking_record.model.entity.ParkingRecordEntity;
 import com.example.chagok.Parking_record.model.entity.RecordStatus;
 import com.example.chagok.Parking_record.repository.ParkingRecordRepository;
@@ -106,16 +107,30 @@ public class ParkingRecordService {
         return records.stream().map(ParkingRecordDto::entityToDto).toList();
     }
     
+    // 관리자의 담당 지점에서 현재 NEEDS_CHECK 상태인 기록만 조회합니다.
+    public List<ViolationRecordDto> getViolationRecords(LoginUser loginUser) {
+        Long branchId = accessChecker.findAdmin(loginUser).getBranch().getBranchId();
+        return parkingRecordRepository.findCurrentViolations(branchId, RecordStatus.NEEDS_CHECK)
+                .stream().map(ViolationRecordDto::from).toList();
+    }
+
     // 32. 주차기록의 주차 상태 업데이트 (status 필수, seatId·exitTime은 보낸 경우만 반영)
     @Transactional
-    public ParkingRecordDto updateStatus(Long recordId, ParkingRecordDto dto) {
+    public ParkingRecordDto updateStatus(LoginUser loginUser, Long recordId, ParkingRecordDto dto) {
         if (dto.getStatus() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "status가 필요합니다.");
         }
         ParkingRecordEntity record = findRecord(recordId);
+        accessChecker.checkAdminBranch(loginUser, record.getBranch().getBranchId());
 
         record.setStatus(dto.getStatus());
-        if (dto.getSeatId() != null) record.setSeat(findSeat(dto.getSeatId())); // 주차면 확인된 경우
+        if (dto.getSeatId() != null) {
+            SeatEntity seat = findSeat(dto.getSeatId());
+            if (!seat.getZone().getFloor().getBranch().getBranchId().equals(record.getBranch().getBranchId())) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "기록과 주차면의 지점이 일치해야 합니다.");
+            }
+            record.setSeat(seat);
+        }
         if (dto.getStatus() == RecordStatus.EXITED) {
             // 출차: 출차 시간을 안 보내면 지금 시간으로
             record.setExitTime(dto.getExitTime() == null ? LocalDateTime.now() : dto.getExitTime());
