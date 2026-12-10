@@ -12,6 +12,16 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.Optional;
+
+import com.example.chagok.Parking_record.model.dto.PlateSaveResult;
+import com.example.chagok.Parking_record.service.ParkingRecordVideoService.Direction;
+import com.example.chagok.vehicle.model.entity.VehicleType;
+
+import tools.jackson.databind.JsonNode;
+
 import com.example.chagok.Parking_record.model.dto.ParkingRecordDto;
 import com.example.chagok.Parking_record.model.dto.ViolationRecordDto;
 import com.example.chagok.Parking_record.model.entity.ParkingRecordEntity;
@@ -186,5 +196,62 @@ public class ParkingRecordService {
     private SeatEntity findSeat(Long seatId) {
         return seatRepository.findById(seatId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "주차면을 찾을 수 없습니다."));
+    }
+
+        // 번호판 인식 결과를 주차 기록으로 저장합니다. (입차: 새 기록 / 출차: 열린 기록에 출차 시각)
+    @Transactional
+    public List<PlateSaveResult> saveRecognition(LoginUser loginUser, Direction direction, JsonNode recognition) {
+        BranchEntity branch = accessChecker.findAdmin(loginUser).getBranch(); // 관리자 지점에 저장
+        LocalDateTime now = LocalDateTime.now(ZoneId.of("Asia/Seoul"));
+        List<PlateSaveResult> results = new ArrayList<>();
+
+        for (JsonNode car : recognition.path("차량목록")) {
+            int order = car.path("순서").asInt();
+            JsonNode plateNode = car.path("번호판");
+            String plate = (plateNode.isNull() || plateNode.isMissingNode()) ? null : plateNode.asString().replace(" ", "");
+            boolean ok = "OK".equals(car.path("상태").asString());
+
+            if (plate == null || plate.isBlank()) {
+                results.add(new PlateSaveResult(order, null, "번호판 판독 불가", null));
+            } else if (direction == Direction.IN) {
+                results.add(enter(branch, plate, ok, now, order));
+            } else {
+                results.add(exit(branch, plate, now, order));
+            }
+        }
+        return results;
+    }
+
+    // 입차: 처음 보는 번호판은 비회원 차량으로 등록, 이미 주차 중이면 중복 저장 안 함
+    private PlateSaveResult enter(BranchEntity branch, String plate, boolean ok, LocalDateTime now, int order) {
+        VehicleEntity vehicle = vehicleRepository.findByPlateIgnoreSpace(plate)
+                .orElseGet(() -> vehicleRepository.save(new VehicleEntity(plate, null, VehicleType.NORMAL)));
+
+        if (!parkingRecordRepository.findOpenRecords(branch.getBranchId(), vehicle.getVehicleId()).isEmpty()) {
+            return new PlateSaveResult(order, plate, "이미 주차 중", null);
+        }
+        ParkingRecordEntity record = parkingRecordRepository.save(ParkingRecordEntity.builder()
+                .branch(branch)
+                .vehicle(vehicle)
+                .entryTime(now)
+                .status(ok ? RecordStatus.ENTERED : RecordStatus.NEEDS_CHECK)
+                .build());
+        return new PlateSaveResult(order, plate, ok ? "입차 기록 생성" : "입차 기록 생성 (확인 필요)", record.getRecordId());
+    }
+
+    // 출차: 아직 출차 안 한 기록에 출차 시각과 EXITED 상태
+    private PlateSaveResult exit(BranchEntity branch, String plate, LocalDateTime now, int order) {
+        Optional<VehicleEntity> vehicle = vehicleRepository.findByPlateIgnoreSpace(plate);
+        if (vehicle.isEmpty()) {
+            return new PlateSaveResult(order, plate, "입차 기록 없음", null);
+        }
+        List<ParkingRecordEntity> open = parkingRecordRepository.findOpenRecords(branch.getBranchId(), vehicle.get().getVehicleId());
+        if (open.isEmpty()) {
+            return new PlateSaveResult(order, plate, "입차 기록 없음", null);
+        }
+        ParkingRecordEntity record = open.get(0);
+        record.setExitTime(now);
+        record.setStatus(RecordStatus.EXITED);
+        return new PlateSaveResult(order, plate, "출차 처리", record.getRecordId());
     }
 }

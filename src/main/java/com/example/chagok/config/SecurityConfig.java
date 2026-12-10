@@ -142,6 +142,10 @@ public class SecurityConfig {
 
                                 "/patch_memberStatus",
 
+                                "/get_registerAll",
+                                "/get_registerPendingCount",
+                                "/patch_registerStatus",
+
                                 "/post_admin",
                                 "/get_admin",
                                 "/patch_admin",

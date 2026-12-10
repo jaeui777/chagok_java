@@ -2,6 +2,7 @@ package com.example.chagok.Parking_record.service;
 
 import java.net.http.HttpClient;
 import java.time.Duration;
+import java.util.List;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -16,6 +17,8 @@ import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
+
+import com.example.chagok.Parking_record.model.dto.PlateSaveResult;
 
 import tools.jackson.databind.JsonNode;
 
@@ -53,7 +56,7 @@ public class ParkingRecordVideoService {
             if (recognition == null || !recognition.path("차량목록").isArray()) {
                 throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "번호판 인식 응답 형식이 올바르지 않습니다.");
             }
-            return new VideoResult(direction, recognition);
+            return new VideoResult(direction, recognition, List.of());
         } catch (RestClientResponseException exception) {
             int status = exception.getStatusCode().value();
             if (status == 400 || status == 422) {
@@ -74,5 +77,10 @@ public class ParkingRecordVideoService {
         IN, OUT
     }
 
-    public record VideoResult(Direction direction, JsonNode recognition) {}
+    // 전: public record VideoResult(Direction direction, JsonNode recognition) {}
+    public record VideoResult(Direction direction, JsonNode recognition, List<PlateSaveResult> saved) {
+        public VideoResult withSaved(List<PlateSaveResult> saved) {
+            return new VideoResult(direction, recognition, saved);
+        }
+    }
 }

@@ -37,16 +37,6 @@ public class ParkingRecordController {
     private final ParkingRecordService parkingRecordService;
     private final ParkingRecordVideoService parkingRecordVideoService;
 
-    @PostMapping(path = "/api/plate/entry", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public VideoResult recognizeEntry(@RequestParam("file") MultipartFile file) {
-        return parkingRecordVideoService.recognize(file, Direction.IN);
-    }
-
-    @PostMapping(path = "/api/plate/exit", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public VideoResult recognizeExit(@RequestParam("file") MultipartFile file) {
-        return parkingRecordVideoService.recognize(file, Direction.OUT);
-    }
-
     // 30. 주차기록 추가 (입차)
     @PostMapping("/post_record")
     public ResponseEntity<ParkingRecordDto> postRecord(@RequestBody ParkingRecordDto dto) {
@@ -82,5 +72,19 @@ public class ParkingRecordController {
     public ParkingRecordDto patchRecord(@AuthenticationPrincipal LoginUser loginUser,
             @RequestParam("recordId") Long recordId, @RequestBody ParkingRecordDto dto) {
         return parkingRecordService.updateStatus(loginUser, recordId, dto);
+    }
+
+    @PostMapping(path = "/api/plate/entry", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public VideoResult recognizeEntry(@AuthenticationPrincipal LoginUser loginUser,
+            @RequestParam("file") MultipartFile file) {
+        VideoResult result = parkingRecordVideoService.recognize(file, Direction.IN);
+        return result.withSaved(parkingRecordService.saveRecognition(loginUser, Direction.IN, result.recognition()));
+    }
+
+    @PostMapping(path = "/api/plate/exit", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public VideoResult recognizeExit(@AuthenticationPrincipal LoginUser loginUser,
+            @RequestParam("file") MultipartFile file) {
+        VideoResult result = parkingRecordVideoService.recognize(file, Direction.OUT);
+        return result.withSaved(parkingRecordService.saveRecognition(loginUser, Direction.OUT, result.recognition()));
     }
 }

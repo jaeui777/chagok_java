@@ -53,4 +53,15 @@ public interface ParkingRecordRepository extends JpaRepository<ParkingRecordEnti
     List<ParkingRecordEntity> findVehicleRecords(@Param("vehicleIds") List<Long> vehicleIds,
             @Param("start") LocalDateTime start, @Param("end") LocalDateTime end,
             @Param("status") RecordStatus status);
+
+    // 아직 출차하지 않은 기록 (같은 지점 + 같은 차량, 최근 입차 순)
+    @Query("""
+            select r from ParkingRecordEntity r
+            where r.branch.branchId = :branchId
+              and r.vehicle.vehicleId = :vehicleId
+              and r.exitTime is null
+            order by r.entryTime desc
+            """)
+    List<ParkingRecordEntity> findOpenRecords(@Param("branchId") Long branchId,
+            @Param("vehicleId") Long vehicleId);
 }
