@@ -34,8 +34,11 @@ public class NotificationService {
 
     // 실시간 알림 연결 (관리자만)
     // DB를 조회하지 않고 토큰 정보만 확인: 연결이 열려 있는 동안 DB 연결을 붙잡지 않도록
+    // accessChecker는 @Transactional이라 호출만 해도 DB 연결을 가져오므로, 로그인 확인을 여기서 직접 함
     public SseEmitter subscribe(LoginUser loginUser) {
-        accessChecker.requireLogin(loginUser);
+        if (loginUser == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "로그인이 필요합니다.");
+        }
         if (!loginUser.isAdmin()) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "관리자만 알림을 받을 수 있습니다.");
         }
