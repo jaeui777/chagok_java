@@ -21,6 +21,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 
 import com.example.chagok.config.jwt.LoginUser;
 import com.example.chagok.Parking_record.model.dto.ParkingRecordDto;
+import com.example.chagok.Parking_record.model.dto.ViolationRecordDto;
 import com.example.chagok.Parking_record.service.ParkingRecordService;
 import com.example.chagok.Parking_record.service.ParkingRecordVideoService;
 import com.example.chagok.Parking_record.service.ParkingRecordVideoService.Direction;
@@ -70,9 +71,16 @@ public class ParkingRecordController {
         return parkingRecordService.getRecordAll(loginUser, from, to, status);
     }
     
+    // 위반 주차 목록: 관리자 본인 지점의 NEEDS_CHECK 기록, 날짜 제한 없음
+    @GetMapping("/get_violationRecords")
+    public List<ViolationRecordDto> getViolationRecords(@AuthenticationPrincipal LoginUser loginUser) {
+        return parkingRecordService.getViolationRecords(loginUser);
+    }
+
     // 32. 주차기록의 주차 상태 업데이트
     @PatchMapping("/patch_record")
-    public ParkingRecordDto patchRecord(@RequestParam("recordId") Long recordId, @RequestBody ParkingRecordDto dto) {
-        return parkingRecordService.updateStatus(recordId, dto);
+    public ParkingRecordDto patchRecord(@AuthenticationPrincipal LoginUser loginUser,
+            @RequestParam("recordId") Long recordId, @RequestBody ParkingRecordDto dto) {
+        return parkingRecordService.updateStatus(loginUser, recordId, dto);
     }
 }
