@@ -17,6 +17,7 @@ import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 @Entity
 @Getter
@@ -56,5 +57,23 @@ public class ParkingRecordEntity extends BaseTime {
     @Column(name = "status", nullable = false, length = 20)
     private RecordStatus status;
 
+    // 일반 정보 수정 시각(updated_at)과 구분한 마지막 상태 변경 시각입니다.
+    // 기존 데이터는 NULL을 허용하고, 조회 시 updated_at으로 보완합니다.
+    @Setter(AccessLevel.NONE)
+    @Column(name = "status_changed_at")
+    private LocalDateTime statusChangedAt;
 
+    public void setStatus(RecordStatus status) {
+        if (this.status != status) {
+            this.statusChangedAt = LocalDateTime.now(ZoneId.of("Asia/Seoul"));
+        }
+        this.status = status;
+    }
+
+    @PrePersist
+    private void initializeStatusChangedAt() {
+        if (statusChangedAt == null) {
+            statusChangedAt = LocalDateTime.now(ZoneId.of("Asia/Seoul"));
+        }
+    }
 }
