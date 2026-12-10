@@ -20,6 +20,10 @@ import com.example.chagok.config.jwt.LoginUser;
 import com.example.chagok.dashboard.model.dto.DashboardDto;
 import com.example.chagok.dashboard.model.dto.DashboardDto.FloorSeat;
 import com.example.chagok.dashboard.model.dto.DashboardDto.SeatCount;
+import com.example.chagok.dashboard.model.dto.SpecialSeatDto;
+import com.example.chagok.parking_floor.model.entity.FloorType;
+import com.example.chagok.parking_seat.model.entity.SeatEntity;
+import com.example.chagok.parking_seat.model.entity.SeatType;
 import com.example.chagok.parking_floor.model.entity.FloorEntity;
 import com.example.chagok.parking_floor.repository.FloorRepository;
 import com.example.chagok.parking_seat.model.entity.OccupancyStatus;
@@ -119,6 +123,30 @@ public class DashboardService {
         // [4] 대시보드 돌려주기(컨트롤러가 이 대시보드를 JSON으로 바꿔서 화면에 보냄)
         return new DashboardDto(branchId, branch.getName(), p, from, to,
                 seat, floors, entries, exits, parkedNow, needsCheck);
+    }
+
+    // 현 지점의 전용 주차면 목록 (VIP·장애인·전기자동차)
+    // 대상: 주차면 종류가 일반이 아니거나, VIP 전용층에 있는 면 (사용 중인 층·구역만, 사용 중지된 면은 포함)
+    public SpecialSeatDto getSpecialSeats(LoginUser loginUser){
+        BranchEntity branch = accessChecker.findAdmin(loginUser).getBranch(); //회원이면 403
+
+        // join fetch로 구역/층 정보를 한 번에 가져옴 (주차면마다 구역, 층 조회가 따로 나가는 것을 방지함)
+        List<SeatEntity> seats = entityManager.createQuery("""
+                select s from SeatEntity s
+                join fetch s.zone z
+                join fetch z.floor f
+                where f.branch.branchId = :branchId
+                  and f.active = true
+                  and z.active = true
+                  and (s.seatType <> :normal or f.floorType = :vipOnly)
+                order by f.floorOrder desc, z.zoneName, s.seatNo
+                """, SeatEntity.class)
+                .setParameter("branchId", branch.getBranchId())
+                .setParameter("normal", SeatType.NORMAL)
+                .setParameter("vipOnly", FloorType.VIP_ONLY)
+                .getResultList();
+
+        return new SpecialSeatDto(branch.getBranchId(), branch.getName(), seats.stream().map(SpecialSeatDto.Seat::from).toList());
     }
 
     // 층별 칸 한 줄을 만듬
